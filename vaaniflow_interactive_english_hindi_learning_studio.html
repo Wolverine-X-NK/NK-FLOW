@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaaniFlow — Interactive English & Hindi Learning Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FAF7F2;
+      --surface: #FFFFFF;
+      --border-warm: #E8E0D5;
+      --teal: #1E5B5E;
+      --teal-dark: #133E40;
+      --terracotta: #D45D3E;
+      --terracotta-dark: #9D3F27;
+      --plum: #7A4473;
+      --plum-dark: #522B4D;
+      --gold: #E59A24;
+      --gold-dark: #B57511;
+      --ink: #1F2428;
+      --muted: #656E76;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Devanagari', sans-serif;
+    }
+    .devanagari {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    }
+    /* Tactile 3D Studio Buttons */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 currentColor !important;
+    }
+    .btn-teal {
+      background-color: var(--teal);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 0 var(--teal-dark);
+    }
+    .btn-teal:hover:not(:disabled) { background-color: #184C4F; }
+    .btn-terracotta {
+      background-color: var(--terracotta);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 0 var(--terracotta-dark);
+    }
+    .btn-terracotta:hover:not(:disabled) { background-color: #BF4E30; }
+    .btn-plum {
+      background-color: var(--plum);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 0 var(--plum-dark);
+    }
+    .btn-plum:hover:not(:disabled) { background-color: #663760; }
+    .btn-cream {
+      background-color: #FFFFFF;
+      color: var(--ink);
+      border: 2px solid var(--border-warm);
+      box-shadow: 0 4px 0 0 #DDD3C5;
+    }
+    .btn-cream:hover:not(:disabled) { background-color: #F6F1EA; }
+    .btn-success {
+      background-color: #268253;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 0 #1A5C3A;
+    }
+    .btn-danger {
+      background-color: #C83E3E;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 0 #942929;
+    }
+
+    /* Path Node Pulse */
+    @keyframes nodePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(30, 91, 94, 0.35), 0 6px 0 0 var(--node-shadow, #133E40); }
+      50% { box-shadow: 0 0 0 12px rgba(30, 91, 94, 0), 0 6px 0 0 var(--node-shadow, #133E40); }
+    }
+    @keyframes nodePulseHindi {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 93, 62, 0.38), 0 6px 0 0 var(--node-shadow, #9D3F27); }
+      50% { box-shadow: 0 0 0 12px rgba(212, 93, 62, 0), 0 6px 0 0 var(--node-shadow, #9D3F27); }
+    }
+    .node-active-en { animation: nodePulse 2.2s infinite; }
+    .node-active-hi { animation: nodePulseHindi 2.2s infinite; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-mascot { animation: floatSlow 3.4s ease-in-out infinite; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D9CFC2; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #BFB2A1; }
+
+    /* Flashcard 3D Flip */
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#1E5B5E]/20">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Main App Shell -->
+  <div class="max-w-[1380px] mx-auto min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Left Navigation Rail (Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-white border-r border-[#E8E0D5] px-4 py-6 justify-between">
+      <div>
+        <!-- Brand -->
+        <div class="flex items-center gap-3 px-2 mb-7">
+          <div class="w-11 h-11 rounded-2xl bg-[#1E5B5E] flex items-center justify-center shadow-sm">
+            <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none">
+              <circle cx="20" cy="21" r="13" fill="#FAF7F2"/>
+              <path d="M9 14L14 7L17 13" fill="#D45D3E"/>
+              <path d="M31 14L26 7L23 13" fill="#D45D3E"/>
+              <circle cx="15.5" cy="20" r="2.6" fill="#1E5B5E"/>
+              <circle cx="24.5" cy="20" r="2.6" fill="#1E5B5E"/>
+              <path d="M18 24.5L20 27L22 24.5H18Z" fill="#E59A24"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-lg tracking-tight leading-none text-[#1F2428]">VaaniFlow</div>
+            <div class="text-xs font-medium text-[#656E76] mt-1">Bilingual Studio</div>
+          </div>
+        </div>
+
+        <!-- Nav Buttons -->
+        <nav class="space-y-1.5" aria-label="Primary Navigation">
+          <button data-nav="learn" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-semibold text-sm transition-all">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+            <span>Learning Path</span>
+          </button>
+          <button data-nav="practice" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-semibold text-sm transition-all">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+            <span>Practice Studio</span>
+            <span id="nav-mistakes-badge" class="ml-auto hidden text-xs font-bold px-2 py-0.5 rounded-full bg-[#D45D3E]/15 text-[#D45D3E]">0</span>
+          </button>
+          <button data-nav="quests" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-semibold text-sm transition-all">
+            <i data-lucide="trophy" class="w-5 h-5"></i>
+            <span>Quests & Badges</span>
+          </button>
+          <button data-nav="days" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-semibold text-sm transition-all">
+            <i data-lucide="folder-up" class="w-5 h-5"></i>
+            <span>Save & Day Packs</span>
+          </button>
+        </nav>
+
+        <!-- Track Switcher Card -->
+        <div class="mt-7 p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5]">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#656E76] mb-2.5 px-1">Active Course</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-track="english" class="track-switch-btn py-2.5 px-2 rounded-xl text-xs font-bold flex flex-col items-center gap-1 transition-all border-2">
+              <span class="text-base leading-none">🇬🇧</span>
+              <span>English</span>
+            </button>
+            <button data-track="hindi" class="track-switch-btn py-2.5 px-2 rounded-xl text-xs font-bold flex flex-col items-center gap-1 transition-all border-2">
+              <span class="text-base leading-none">🇮🇳</span>
+              <span>हिन्दी</span>
+            </button>
+          </div>
+          <div id="roman-toggle-wrap" class="mt-3 pt-2.5 border-t border-[#E8E0D5] hidden items-center justify-between px-1">
+            <span class="text-xs font-medium text-[#656E76]">Romanized Hints</span>
+            <button id="toggle-roman-btn" class="w-10 h-5.5 rounded-full bg-[#D45D3E] p-0.5 transition-colors flex items-center" aria-label="Toggle Hindi Romanization">
+              <span class="w-4 h-4 rounded-full bg-white shadow transform transition-transform translate-x-4"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Save Footer -->
+      <div class="space-y-2 pt-4 border-t border-[#E8E0D5]">
+        <button id="sidebar-export-btn" class="w-full btn-3d btn-cream py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4 text-[#1E5B5E]"></i>
+          <span>Save Progress (.json)</span>
+        </button>
+        <div class="text-[11px] text-center text-[#656E76]">Auto-saved locally in browser</div>
+      </div>
+    </aside>
+
+    <!-- Center + Right Area -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
+
+      <!-- Sticky Top HUD Header -->
+      <header class="sticky top-0 z-30 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#E8E0D5] px-4 sm:px-6 py-3">
+        <div class="flex items-center justify-between gap-3">
+          <!-- Mobile Brand & Track Switcher -->
+          <div class="flex items-center gap-2.5">
+            <div class="lg:hidden w-9 h-9 rounded-xl bg-[#1E5B5E] flex items-center justify-center text-white font-display font-extrabold text-sm">VF</div>
+            <div class="flex lg:hidden bg-white border border-[#E8E0D5] rounded-xl p-1 gap-1">
+              <button data-track="english" class="track-switch-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all">EN</button>
+              <button data-track="hindi" class="track-switch-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all">हिन्दी</button>
+            </div>
+            <div class="hidden lg:flex items-center gap-2">
+              <span id="header-track-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#1E5B5E]/10 text-[#1E5B5E]">English Fluency Track</span>
+              <span id="header-day-count" class="text-xs font-semibold text-[#656E76]">Day 1 Active</span>
+            </div>
+          </div>
+
+          <!-- Gamified Stat Pills -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <button id="hud-streak-btn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-[#E8E0D5] hover:border-[#E59A24] transition-colors" title="Daily Streak">
+              <i data-lucide="flame" class="w-4 h-4 text-[#E59A24] fill-[#E59A24]"></i>
+              <span id="hud-streak" class="text-xs sm:text-sm font-extrabold text-[#1F2428]">1</span>
+            </button>
+            <div class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-[#E8E0D5]" title="Total XP">
+              <i data-lucide="zap" class="w-4 h-4 text-[#1E5B5E] fill-[#1E5B5E]"></i>
+              <span id="hud-xp" class="text-xs sm:text-sm font-extrabold text-[#1F2428]">0</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E8E0D5]" title="Studio Gems">
+              <i data-lucide="gem" class="w-4 h-4 text-[#7A4473] fill-[#7A4473]/25"></i>
+              <span id="hud-gems" class="text-sm font-extrabold text-[#1F2428]">120</span>
+            </div>
+            <button id="hud-hearts-btn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-[#E8E0D5] hover:border-[#C83E3E] transition-colors" title="Hearts (Click to refill)">
+              <i data-lucide="heart" class="w-4 h-4 text-[#C83E3E] fill-[#C83E3E]"></i>
+              <span id="hud-hearts" class="text-xs sm:text-sm font-extrabold text-[#1F2428]">5</span>
+            </button>
+            <button id="sound-toggle-btn" class="p-2 rounded-xl bg-white border border-[#E8E0D5] text-[#656E76] hover:text-[#1F2428] transition-colors" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+              <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Grid (Main View + Right Bento Sidebar) -->
+      <div class="flex-1 flex flex-col xl:flex-row gap-6 p-4 sm:p-6 max-w-[1120px] w-full mx-auto">
+
+        <!-- Primary Dynamic View Container -->
+        <main id="main-view" class="flex-1 min-w-0"></main>
+
+        <!-- Right Bento Sidebar (Desktop xl+) -->
+        <aside class="w-full xl:w-80 shrink-0 space-y-5">
+          <!-- Mascot & Level Card -->
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-5 shadow-sm">
+            <div class="flex items-center gap-4">
+              <div id="sidebar-mascot" class="w-16 h-16 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5] flex items-center justify-center shrink-0 float-mascot"></div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="league-badge" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#E59A24]/15 text-[#B57511]">Bronze League</span>
+                  <span id="level-label" class="text-xs font-bold text-[#656E76]">Lv. 1</span>
+                </div>
+                <p id="mascot-tip" class="text-xs text-[#475057] mt-1.5 leading-relaxed">Ready for a 3-minute session? Start your glowing node on the path!</p>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-[#656E76]">Daily Goal</span>
+                <span id="daily-goal-text" class="text-[#1E5B5E]">0 / 50 XP</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-[#F1EAE0] overflow-hidden">
+                <div id="daily-goal-bar" class="h-full rounded-full bg-gradient-to-r from-[#1E5B5E] to-[#2FA18A] transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Quests Bento Card -->
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3.5">
+              <h3 class="font-display font-bold text-sm text-[#1F2428] flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-[#7A4473]"></i>
+                Daily Quests
+              </h3>
+              <button data-nav-jump="quests" class="text-xs font-bold text-[#1E5B5E] hover:underline">View all</button>
+            </div>
+            <div id="sidebar-quests-list" class="space-y-3"></div>
+          </div>
+
+          <!-- 14-Day Streak Activity Bento -->
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display font-bold text-sm text-[#1F2428]">14-Day Rhythm</h3>
+              <span id="calendar-streak-label" class="text-xs font-bold text-[#E59A24]">1 day streak</span>
+            </div>
+            <div id="streak-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <!-- Quick Upload Day 2 Card -->
+          <div class="bg-gradient-to-br from-[#1E5B5E] to-[#133E40] text-white rounded-3xl p-5 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest bg-white/15 px-2 py-0.5 rounded-full">Modular Days</span>
+                <h3 class="font-display font-bold text-base mt-2">Unlock Day 2, Day 3+</h3>
+                <p class="text-xs text-white/80 mt-1 leading-relaxed">Upload a new Day JSON pack to append fresh English & Hindi nodes directly onto your path.</p>
+              </div>
+              <i data-lucide="package-plus" class="w-6 h-6 text-[#F5C16C] shrink-0"></i>
+            </div>
+            <div class="mt-4 flex gap-2">
+              <button id="quick-upload-day-btn" class="flex-1 bg-white text-[#133E40] hover:bg-[#FAF7F2] font-bold text-xs py-2.5 px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                Upload Day
+              </button>
+              <button data-nav-jump="days" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition-colors">
+                Manage
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E8E0D5] px-2 py-2 flex justify-around items-center" aria-label="Mobile Navigation">
+    <button data-nav="learn" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-bold">
+      <i data-lucide="compass" class="w-5 h-5"></i>
+      <span>Path</span>
+    </button>
+    <button data-nav="practice" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-bold">
+      <i data-lucide="layers" class="w-5 h-5"></i>
+      <span>Practice</span>
+    </button>
+    <button data-nav="quests" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-bold">
+      <i data-lucide="trophy" class="w-5 h-5"></i>
+      <span>Quests</span>
+    </button>
+    <button data-nav="days" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-bold">
+      <i data-lucide="folder-up" class="w-5 h-5"></i>
+      <span>Days</span>
+    </button>
+  </nav>
+
+  <!-- Hidden File Inputs for Upload -->
+  <input type="file" id="day-upload-input" accept=".json,application/json" class="hidden" />
+  <input type="file" id="progress-upload-input" accept=".json,application/json" class="hidden" />
+
+  <!-- Full-Screen Interactive Lesson Modal -->
+  <div id="lesson-modal" class="fixed inset-0 z-50 hidden bg-[#FAF7F2] flex-col">
+    <!-- Top Lesson Header -->
+    <div class="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center gap-3 sm:gap-4">
+      <button id="lesson-close-btn" class="p-2 rounded-xl hover:bg-[#EAE2D6] text-[#656E76] transition-colors" aria-label="Exit Lesson">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+      <div class="flex-1 h-3.5 bg-[#E8E0D5] rounded-full overflow-hidden">
+        <div id="lesson-progress-bar" class="h-full rounded-full bg-[#1E5B5E] transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div id="lesson-combo-pill" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-[#E59A24]/15 text-[#B57511] text-xs font-extrabold">
+        <i data-lucide="flame" class="w-3.5 h-3.5 fill-[#E59A24]"></i>
+        <span id="lesson-combo-text">2x</span>
+      </div>
+      <div class="flex items-center gap-1.5 text-[#C83E3E] font-extrabold text-sm">
+        <i data-lucide="heart" class="w-5 h-5 fill-[#C83E3E]"></i>
+        <span id="lesson-hearts-count">5</span>
+      </div>
+    </div>
+
+    <!-- Exercise Body -->
+    <div id="lesson-body" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 flex flex-col items-center justify-center">
+      <div id="lesson-stage" class="w-full max-w-2xl animate-pop"></div>
+    </div>
+
+    <!-- Bottom Feedback & Action Drawer -->
+    <div id="lesson-footer" class="border-t-2 border-[#E8E0D5] bg-white px-4 sm:px-6 py-4 transition-colors duration-200">
+      <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div id="lesson-feedback-area" class="flex items-start gap-3 flex-1 min-w-0">
+          <button id="lesson-skip-btn" class="btn-3d btn-cream px-5 py-3 rounded-2xl text-sm font-bold">Skip</button>
+        </div>
+        <button id="lesson-action-btn" class="btn-3d btn-teal px-8 py-3.5 rounded-2xl text-sm font-extrabold tracking-wide uppercase disabled:opacity-40 disabled:cursor-not-allowed">
+          Check Answer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unit Grammar & Phrasebook Guide Modal -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-[#E8E0D5] max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
+      <div class="px-6 py-4 border-b border-[#E8E0D5] flex items-center justify-between bg-[#FAF7F2]">
+        <div>
+          <div id="guide-unit-tag" class="text-[11px] font-bold uppercase tracking-wider text-[#1E5B5E]">Unit Guidebook</div>
+          <h3 id="guide-unit-title" class="font-display font-extrabold text-lg text-[#1F2428]">Grammar & Key Phrases</h3>
+        </div>
+        <button id="guide-close-btn" class="p-2 rounded-xl hover:bg-[#E8E0D5] text-[#656E76]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="guide-content" class="p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Hearts Refill Modal -->
+  <div id="hearts-modal" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-[#E8E0D5] max-w-md w-full p-6 shadow-2xl animate-pop text-center">
+      <div class="w-16 h-16 rounded-2xl bg-[#C83E3E]/10 text-[#C83E3E] flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="heart" class="w-8 h-8 fill-[#C83E3E]"></i>
+      </div>
+      <h3 class="font-display font-extrabold text-xl text-[#1F2428]">Studio Energy & Hearts</h3>
+      <p id="hearts-modal-desc" class="text-sm text-[#656E76] mt-1.5">You currently have 5/5 hearts. Mistakes cost 1 heart, and you can refill anytime with gems or quick practice.</p>
+      <div class="mt-5 space-y-2.5">
+        <button id="refill-gems-btn" class="w-full btn-3d btn-plum py-3 rounded-2xl text-sm font-bold flex items-center justify-center gap-2">
+          <i data-lucide="gem" class="w-4 h-4"></i>
+          Refill Full Hearts (30 Gems)
+        </button>
+        <button id="refill-practice-btn" class="w-full btn-3d btn-teal py-3 rounded-2xl text-sm font-bold flex items-center justify-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          Earn +2 Hearts via Practice Studio
+        </button>
+        <button id="hearts-close-btn" class="w-full py-2.5 text-xs font-bold text-[#656E76] hover:text-[#1F2428]">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SYNTHESIZED WEB AUDIO SFX ENGINE (No external audio files needed)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+      function playTone(freq, duration, type = 'sine', gainVal = 0.12, delay = 0) {
+        if (state.muted) return;
+        const c = getCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, c.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + duration);
+      }
+      return {
+        tap() { playTone(520, 0.05, 'triangle', 0.07); },
+        correct() {
+          playTone(523.25, 0.14, 'sine', 0.13, 0);
+          playTone(659.25, 0.18, 'sine', 0.13, 0.09);
+        },
+        wrong() {
+          playTone(230, 0.16, 'sawtooth', 0.07, 0);
+          playTone(185, 0.22, 'sawtooth', 0.07, 0.1);
+        },
+        complete() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.12, i * 0.09));
+        }
+      };
+    })();
+
+    /* =========================================================================
+       2. TEXT-TO-SPEECH (ENGLISH & HINDI) + OPTIONAL SPEECH RECOGNITION
+       ========================================================================= */
+    function speakText(text, langCode = 'en-US', slow = false) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Audio playback is not supported in this browser.', 'info');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode;
+        utter.rate = slow ? 0.68 : 0.96;
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = voices.find(v => v.lang.toLowerCase().startsWith(langCode.split('-')[0].toLowerCase()));
+        if (preferred) utter.voice = preferred;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('Could not play voice audio right now.', 'info');
+      }
+    }
+
+    /* =========================================================================
+       3. DYNAMIC SVG MASCOT RENDERER ("Vaani" the Studio Owl-Fox)
+       ========================================================================= */
+    function getMascotSVG(mood = 'happy', size = 56) {
+      const eyeSvg = mood === 'celebrate'
+        ? `<path d="M13 21 Q16 17 19 21" stroke="#1E5B5E" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+           <path d="M25 21 Q28 17 31 21" stroke="#1E5B5E" stroke-width="2.4" stroke-linecap="round" fill="none"/>`
+        : mood === 'encourage'
+        ? `<circle cx="16" cy="21" r="2.6" fill="#1E5B5E"/><circle cx="28" cy="21" r="2.6" fill="#1E5B5E"/>
+           <path d="M13 16.5 L18.5 17.5" stroke="#1E5B5E" stroke-width="1.8" stroke-linecap="round"/>
+           <path d="M31 16.5 L25.5 17.5" stroke="#1E5B5E" stroke-width="1.8" stroke-linecap="round"/>`
+        : `<circle cx="16" cy="21" r="2.8" fill="#1E5B5E"/><circle cx="17" cy="20" r="0.9" fill="#FFFFFF"/>
+           <circle cx="28" cy="21" r="2.8" fill="#1E5B5E"/><circle cx="29" cy="20" r="0.9" fill="#FFFFFF"/>`;
+      const scarfColor = state && state.activeTrack === 'hindi' ? '#D45D3E' : '#1E5B5E';
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="20" fill="#F4EDE2"/>
+          <path d="M9 16 L14 6 L19 13 Z" fill="#D45D3E"/>
+          <path d="M35 16 L30 6 L25 13 Z" fill="#D45D3E"/>
+          <ellipse cx="22" cy="24" rx="13.5" ry="12.5" fill="#FFFFFF" stroke="#E2D7C8" stroke-width="1.5"/>
+          <circle cx="16" cy="21" r="5.2" stroke="#1F2428" stroke-width="1.5" fill="#FAF7F2"/>
+          <circle cx="28" cy="21" r="5.2" stroke="#1F2428" stroke-width="1.5" fill="#FAF7F2"/>
+          <line x1="21.2" y1="21" x2="22.8" y2="21" stroke="#1F2428" stroke-width="1.5"/>
+          ${eyeSvg}
+          <path d="M19.5 26.2 L22 29 L24.5 26.2 Z" fill="#E59A24"/>
+          <path d="M11 33.5 Q22 38 33 33.5 L31 37.5 Q22 40.5 13 37.5 Z" fill="${scarfColor}"/>
+          ${mood === 'celebrate' ? '<circle cx="8" cy="10" r="2" fill="#E59A24"/><circle cx="37" cy="11" r="1.8" fill="#7A4473"/>' : ''}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       4. BUILT-IN CURRICULUM (DAY 1 ENGLISH & HINDI) + SAMPLE DAY 2 PACK
+       ========================================================================= */
+    const DEFAULT_CURRICULUM = {
+      english: [
+        {
+          id: 'en-u1',
+          day: 1,
+          unitNumber: 1,
+          title: 'Confident Daily & Workplace English',
+          subtitle: 'Polite requests, crisp introductions, and natural daily phrasing',
+          color: '#1E5B5E',
+          guidebook: {
+            summary: 'Polite English relies on modal verbs ("Could you...", "Would you mind...") and concise phrasing instead of overly formal textbook sentences.',
+            tips: [
+              { title: 'Polite Modal Softeners', detail: 'Use "Could you please..." or "Would you mind + -ing" in meetings and emails to sound warm yet professional.' },
+              { title: 'Natural Connectors', detail: 'Link ideas smoothly with "That said,", "On top of that,", and "Just to clarify,".' }
+            ],
+            phrases: [
+              { text: 'Could you walk me through this step?', meaning: 'Polite way to ask someone to explain a process' },
+              { text: 'I will get back to you by end of day.', meaning: 'Professional promise to follow up soon' },
+              { text: 'Just to make sure we are on the same page.', meaning: 'Confirming shared understanding' }
+            ]
+          },
+          nodes: [
+            {
+              id: 'en-d1-n1',
+              title: 'Warm Greetings & Intros',
+              icon: 'hand',
+              xp: 25,
+              exercises: [
+                {
+                  type: 'mcq',
+                  prompt: 'Which response sounds most natural when a teammate asks "How is your week going?"',
+                  options: [
+                    'It is going well, thanks! Keeping busy with a new project.',
+                    'My week is going in the good direction, thank you very much.',
+                    'Yes, my week goes properly.',
+                    'I am doing week nicely.'
+                  ],
+                  answer: 'It is going well, thanks! Keeping busy with a new project.',
+                  tip: 'Native speakers often drop "I am" in casual follow-ups like "Keeping busy..." to sound relaxed and fluent.'
+                },
+                {
+                  type: 'wordbank',
+                  prompt: 'Build a polite sentence to introduce yourself in a new team:',
+                  hint: 'Start with "Hi everyone,"',
+                  words: ['Hi everyone,', 'excited', 'to', 'be', 'part', 'of', 'the', 'team.', 'I am', 'very'],
+                  answer: ['Hi everyone,', 'I am', 'excited', 'to', 'be', 'part', 'of', 'the', 'team.'],
+                  tip: '"I am excited to be part of..." is warm, energetic, and widely used in modern workplaces.'
+                },
+                {
+                  type: 'listen',
+                  prompt: 'Listen carefully and pick what you hear:',
+                  audioText: 'Could you walk me through the updated schedule?',
+                  lang: 'en-US',
+                  options: [
+                    'Could you walk me through the updated schedule?',
+                    'Could you work with me on the daily schedule?',
+                    'Would you walk to the updated studio?',
+                    'Could you wait for the updated schedule?'
+                  ],
+                  answer: 'Could you walk me through the updated schedule?',
+                  tip: '"Walk someone through" is a phrasal verb meaning to explain something step by step.'
+                },
+                {
+                  type: 'match',
+                  prompt: 'Match each natural English phrase with its meaning:',
+                  pairs: [
+                    { left: 'Touch base', right: 'Briefly reconnect' },
+                    { left: 'On the same page', right: 'In full agreement' },
+                    { left: 'Wrap up', right: 'Finish a task' },
+                    { left: 'Heads up', right: 'Advance notice' }
+                  ],
+                  tip: 'These 4 idioms appear constantly in daily standups, chats, and emails.'
+                },
+                {
+                  type: 'speak',
+                  prompt: 'Speak & Shadow this fluent sentence aloud:',
+                  targetText: 'Thanks for the heads up, I will wrap this up before lunch.',
+                  lang: 'en-US',
+                  phonetic: 'Thanks for the HEADS up, I’ll WRAP this up before lunch.',
+                  tip: 'Stress the key action words ("heads up", "wrap") for natural English rhythm.'
+                }
+              ]
+            },
+            {
+              id: 'en-d1-n2',
+              title: 'Polite Requests & Tone',
+              icon: 'message-circle',
+              xp: 30,
+              exercises: [
+                {
+                  type: 'fill',
+                  prompt: 'Complete the polite request: "Would you mind ____ the report by 5 PM?"',
+                  sentenceBefore: 'Would you mind ',
+                  sentenceAfter: ' the report by 5 PM?',
+                  choices: ['sending', 'send', 'to send', 'sent'],
+                  answer: 'sending',
+                  tip: 'Always follow "Would you mind" with a gerund (-ing verb), never "to + verb".'
+                },
+                {
+                  type: 'mcq',
+                  prompt: 'How can you soften "Send me the file now" for a colleague?',
+                  options: [
+                    'Could you send over the file when you get a moment?',
+                    'You must send the file immediately.',
+                    'Give me the file quickly please.',
+                    'Send over file right now.'
+                  ],
+                  answer: 'Could you send over the file when you get a moment?',
+                  tip: 'Adding "when you get a moment" keeps the request courteous without losing clarity.'
+                },
+                {
+                  type: 'wordbank',
+                  prompt: 'Arrange the words to ask for clarification politely:',
+                  hint: 'Starts with "Just"',
+                  words: ['Just', 'to', 'clarify,', 'should', 'we', 'submit', 'today?', 'this', 'always'],
+                  answer: ['Just', 'to', 'clarify,', 'should', 'we', 'submit', 'this', 'today?'],
+                  tip: '"Just to clarify," signals you are double-checking details constructively.'
+                },
+                {
+                  type: 'listen',
+                  prompt: 'Listen and choose the matching sentence:',
+                  audioText: 'I appreciate you taking the time to review my draft.',
+                  lang: 'en-US',
+                  options: [
+                    'I appreciate you taking the time to review my draft.',
+                    'I expect you to take time and revise my craft.',
+                    'I appreciate taking the train to review my graph.',
+                    'I am happy you took time to write my draft.'
+                  ],
+                  answer: 'I appreciate you taking the time to review my draft.',
+                  tip: '"I appreciate you + -ing" is a polished upgrade from plain "Thank you".'
+                }
+              ]
+            },
+            {
+              id: 'en-d1-n3',
+              title: 'Phrasal Verbs in Action',
+              icon: 'sparkles',
+              xp: 35,
+              exercises: [
+                {
+                  type: 'match',
+                  prompt: 'Match each phrasal verb to its everyday meaning:',
+                  pairs: [
+                    { left: 'Figure out', right: 'Solve or understand' },
+                    { left: 'Follow up', right: 'Check back later' },
+                    { left: 'Bring up', right: 'Mention a topic' },
+                    { left: 'Put off', right: 'Postpone' }
+                  ],
+                  tip: 'Using phrasal verbs makes your spoken English sound effortless and natural.'
+                },
+                {
+                  type: 'fill',
+                  prompt: 'Fill in the blank: "Let us not put ____ this decision until next week."',
+                  sentenceBefore: 'Let us not put ',
+                  sentenceAfter: ' this decision until next week.',
+                  choices: ['off', 'out', 'in', 'over'],
+                  answer: 'off',
+                  tip: '"Put off" means to delay or postpone something.'
+                },
+                {
+                  type: 'wordbank',
+                  prompt: 'Build the sentence: "I will follow up with them tomorrow morning."',
+                  words: ['I', 'will', 'follow', 'up', 'with', 'them', 'tomorrow', 'morning.', 'down'],
+                  answer: ['I', 'will', 'follow', 'up', 'with', 'them', 'tomorrow', 'morning.'],
+                  tip: '"Follow up with [person]" is the standard phrase for checking back.'
+                },
+                {
+                  type: 'speak',
+                  prompt: 'Practice saying this clearly:',
+                  targetText: 'We need to figure out the root cause before we move forward.',
+                  lang: 'en-US',
+                  phonetic: 'We need to FIG-ure out the ROOT cause before we move FOR-ward.',
+                  tip: 'Pause slightly after "root cause" to sound calm and authoritative.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'en-u2',
+          day: 1,
+          unitNumber: 2,
+          title: 'Storytelling & Sharp Conversations',
+          subtitle: 'Transitions, expressing opinions, and interview confidence',
+          color: '#7A4473',
+          guidebook: {
+            summary: 'Strong speakers structure answers clearly using signposts: "First...", "On the other hand...", and "The main takeaway is...".',
+            tips: [
+              { title: 'Disagreeing Gracefully', detail: 'Use "I see your point, though I wonder if..." instead of bluntly saying "You are wrong".' },
+              { title: 'STAR Framing', detail: 'Start stories with context ("Last month..."), action ("So I stepped in to..."), and result ("As a result...").' }
+            ],
+            phrases: [
+              { text: 'From my perspective, the key advantage is speed.', meaning: 'Sharing a balanced opinion' },
+              { text: 'That is a great point—let us build on that.', meaning: 'Validating someone before adding an idea' }
+            ]
+          },
+          nodes: [
+            {
+              id: 'en-d1-n4',
+              title: 'Sharing Opinions',
+              icon: 'compass',
+              xp: 35,
+              exercises: [
+                {
+                  type: 'mcq',
+                  prompt: 'Which phrase politely introduces a different viewpoint in a discussion?',
+                  options: [
+                    'I see where you are coming from; however, we should also consider cost.',
+                    'No, your idea is not correct because of cost.',
+                    'I disagree fully with what you said now.',
+                    'Cost is more important than your point.'
+                  ],
+                  answer: 'I see where you are coming from; however, we should also consider cost.',
+                  tip: 'Acknowledging the other person’s view first keeps collaboration constructive.'
+                },
+                {
+                  type: 'fill',
+                  prompt: 'Complete the sentence: "As a ____ of the redesign, user signups doubled."',
+                  sentenceBefore: 'As a ',
+                  sentenceAfter: ' of the redesign, user signups doubled.',
+                  choices: ['result', 'reason', 'cause', 'ending'],
+                  answer: 'result',
+                  tip: '"As a result of..." cleanly links an action to its measurable outcome.'
+                },
+                {
+                  type: 'listen',
+                  prompt: 'Listen and select the exact statement:',
+                  audioText: 'The main takeaway is that consistency beats intensity.',
+                  lang: 'en-US',
+                  options: [
+                    'The main takeaway is that consistency beats intensity.',
+                    'The main gateway is that consistency brings intensity.',
+                    'The main takeaway is that curiosity beats density.',
+                    'The main pathway is consistent intensity.'
+                  ],
+                  answer: 'The main takeaway is that consistency beats intensity.',
+                  tip: '"Takeaway" means the single most important lesson or conclusion.'
+                }
+              ]
+            },
+            {
+              id: 'en-d1-n5',
+              title: 'Day 1 Milestone Review',
+              icon: 'award',
+              xp: 50,
+              exercises: [
+                {
+                  type: 'match',
+                  prompt: 'Match the professional expression with its best use case:',
+                  pairs: [
+                    { left: 'Walk me through', right: 'Ask for an explanation' },
+                    { left: 'Would you mind', right: 'Make a polite request' },
+                    { left: 'Main takeaway', right: 'Summarize a key lesson' },
+                    { left: 'Put off', right: 'Delay to a later date' }
+                  ],
+                  tip: 'Mastering these four covers introductions, requests, summaries, and planning.'
+                },
+                {
+                  type: 'wordbank',
+                  prompt: 'Construct a confident closing statement:',
+                  words: ['Let', 'us', 'touch', 'base', 'again', 'on', 'Friday.', 'bases'],
+                  answer: ['Let', 'us', 'touch', 'base', 'again', 'on', 'Friday.'],
+                  tip: '"Touch base" is always singular ("base", never "bases").'
+                },
+                {
+                  type: 'speak',
+                  prompt: 'Final Day 1 English Shadowing Challenge:',
+                  targetText: 'From my perspective, daily practice builds unstoppable confidence.',
+                  lang: 'en-US',
+                  phonetic: 'From my per-SPEC-tive, DAI-ly PRAC-tice builds un-STOP-pa-ble CON-fi-dence.',
+                  tip: 'Speak at a steady pace—clarity always wins over speed!'
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      hindi: [
+        {
+          id: 'hi-u1',
+          day: 1,
+          unitNumber: 1,
+          title: 'Everyday Hindi & Respectful Basics',
+          subtitle: 'Greetings, polite "Aap" forms, and essential daily expressions',
+          color: '#D45D3E',
+          guidebook: {
+            summary: 'Hindi uses respectful pronouns: "आप (Aap)" for elders/colleagues/strangers, "तुम (Tum)" for friends. Verb endings shift politely with "हैं (hain)".',
+            tips: [
+              { title: 'Polite "Aap" Rule', detail: 'When using आप (Aap), verbs usually end in -ते हैं / -ती हैं or -इए (e.g., बैठिए — please sit).' },
+              { title: 'Gender Agreement', detail: 'Adjectives and verbs often end in -आ (-aa) for masculine and -ई (-ee) for feminine (e.g., अच्छा / अच्छी).' }
+            ],
+            phrases: [
+              { text: 'नमस्ते, आप कैसे हैं? (Namaste, aap kaise hain?)', meaning: 'Hello, how are you? (Polite)' },
+              { text: 'मैं ठीक हूँ, धन्यवाद। (Main theek hoon, dhanyavaad.)', meaning: 'I am fine, thank you.' },
+              { text: 'मेरा नाम ... है। (Mera naam ... hai.)', meaning: 'My name is ...' }
+            ]
+          },
+          nodes: [
+            {
+              id: 'hi-d1-n1',
+              title: 'Namaste & Introductions',
+              icon: 'hand',
+              xp: 25,
+              exercises: [
+                {
+                  type: 'mcq',
+                  prompt: 'How do you politely ask "How are you?" in Hindi?',
+                  options: [
+                    'आप कैसे हैं? (Aap kaise hain?)',
+                    'तुम कहाँ हो? (Tum kahaan ho?)',
+                    'यह क्या है? (Yah kya hai?)',
+                    'मेरा नाम क्या है? (Mera naam kya hai?)'
+                  ],
+                  answer: 'आप कैसे हैं? (Aap kaise hain?)',
+                  tip: 'आप (Aap) is the respectful "you", always paired with हैं (hain).'
+                },
+                {
+                  type: 'wordbank',
+                  prompt: 'Build the Hindi sentence for "I am fine, thank you."',
+                  hint: 'Start with मैं (Main)',
+                  words: ['मैं', 'ठीक', 'हूँ,', 'धन्यवाद।', 'आप', 'कैसे'],
+                  romanMap: { 'मैं': 'Main', 'ठीक': 'theek', 'हूँ,': 'hoon,', 'धन्यवाद।': 'dhanyavaad.', 'आप': 'Aap', 'कैसे': 'kaise' },
+                  answer: ['मैं', 'ठीक', 'हूँ,', 'धन्यवाद।'],
+                  tip: 'Notice Hindi follows Subject–Object–Verb order: "मैं (I) ठीक (fine) हूँ (am)".'
+                },
+                {
+                  type: 'listen',
+                  prompt: 'Listen to the Hindi phrase and choose its meaning:',
+                  audioText: 'आपसे मिलकर खुशी हुई',
+                  romanAudio: 'Aapse milkar khushi hui',
+                  lang: 'hi-IN',
+                  options: [
+                    'Nice to meet you',
+                    'Where are you going?',
+                    'See you tomorrow',
+                    'Please come inside'
+                  ],
+                  answer: 'Nice to meet you',
+                  tip: 'आपसे मिलकर (aapse milkar = meeting you) खुशी हुई (khushi hui = made me happy).'
+                },
+                {
+                  type: 'match',
+                  prompt: 'Match each Hindi word with its English meaning:',
+                  pairs: [
+                    { left: 'नमस्ते (Namaste)', right: 'Hello / Greetings' },
+                    { left: 'धन्यवाद (Dhanyavaad)', right: 'Thank you' },
+                    { left: 'माफ़ कीजिए (Maaf kijiye)', right: 'Excuse me / Sorry' },
+                    { left: 'फिर मिलेंगे (Phir milenge)', right: 'See you again' }
+                  ],
+                  tip: 'माफ़ कीजिए (Maaf kijiye) works for both "Excuse me" in a crowd and "Sorry".'
+                },
+                {
+                  type: 'speak',
+                  prompt: 'Speak & Shadow this Hindi greeting aloud:',
+                  targetText: 'नमस्ते, आपसे मिलकर बहुत खुशी हुई।',
+                  lang: 'hi-IN',
+                  phonetic: 'Na-mas-te, aap-se mil-kar ba-hut khu-shee hu-ee.',
+                  tip: 'Keep the "t" in बहुत (bahut) soft—like a gentle dental "th".'
+                }
+              ]
+            },
+            {
+              id: 'hi-d1-n2',
+              title: 'Polite Requests & Everyday Needs',
+              icon: 'message-circle',
+              xp: 30,
+              exercises: [
+                {
+                  type: 'fill',
+                  prompt: 'Complete "Please give me water": "कृपया मुझे ____ दीजिए।"',
+                  sentenceBefore: 'कृपया मुझे ',
+                  sentenceAfter: ' दीजिए। (Kripya mujhe ___ dijiye.)',
+                  choices: ['पानी (paani)', 'समय (samay)', 'नाम (naam)', 'घर (ghar)'],
+                  answer: 'पानी (paani)',
+                  tip: 'दीजिए (dijiye) is the polite form of "please give".'
+                },
+                {
+                  type: 'mcq',
+                  prompt: 'What does "थोड़ा धीरे बोलिए (Thoda dheere boliye)" mean?',
+                  options: [
+                    'Please speak a little slowly',
+                    'Please speak louder',
+                    'I do not understand Hindi',
+                    'Please wait a minute'
+                  ],
+                  answer: 'Please speak a little slowly',
+                  tip: 'Super useful when practicing with native Hindi speakers! थोड़ा (a little) + धीरे (slowly) + बोलिए (please speak).'
+                },
+                {
+                  type: 'wordbank',
+                  prompt: 'Build: "I am learning Hindi." (मैं हिन्दी सीख रहा हूँ।)',
+                  words: ['मैं', 'हिन्दी', 'सीख', 'रहा', 'हूँ।', 'बोल'],
+                  romanMap: { 'मैं': 'Main', 'हिन्दी': 'Hindi', 'सीख': 'seekh', 'रहा': 'raha', 'हूँ।': 'hoon.', 'बोल': 'bol' },
+                  answer: ['मैं', 'हिन्दी', 'सीख', 'रहा', 'हूँ।'],
+                  tip: 'सीख रहा हूँ (seekh raha hoon) = learning (masc.) | सीख रही हूँ (seekh rahi hoon) = learning (fem.).'
+                },
+                {
+                  type: 'listen',
+                  prompt: 'Listen and match the Hindi phrase:',
+                  audioText: 'एक मिनट रुकिए',
+                  romanAudio: 'Ek minat rukiye',
+                  lang: 'hi-IN',
+                  options: [
+                    'Please wait one minute',
+                    'Come here right now',
+                    'It is one o’clock',
+                    'Please sit down'
+                  ],
+                  answer: 'Please wait one minute',
+                  tip: 'रुकिए (rukiye) = please wait/stop.'
+                }
+              ]
+            },
+            {
+              id: 'hi-d1-n3',
+              title: 'Numbers, Time & Prices',
+              icon: 'clock',
+              xp: 35,
+              exercises: [
+                {
+                  type: 'match',
+                  prompt: 'Match these practical Hindi shopping/time phrases:',
+                  pairs: [
+                    { left: 'कितने का है? (Kitne ka hai?)', right: 'How much is it?' },
+                    { left: 'अभी (Abhi)', right: 'Right now' },
+                    { left: 'कल (Kal)', right: 'Yesterday / Tomorrow' },
+                    { left: 'आज (Aaj)', right: 'Today' }
+                  ],
+                  tip: 'Fun Hindi quirk: कल (Kal) means both yesterday and tomorrow—context and verb tense clarify which one!'
+                },
+                {
+                  type: 'mcq',
+                  prompt: 'You want to ask "What time is it?" in Hindi. Which one is right?',
+                  options: [
+                    'कितने बजे हैं? (Kitne baje hain?)',
+                    'कितने का है? (Kitne ka hai?)',
+                    'आप कहाँ हैं? (Aap kahaan hain?)',
+                    'यह कौन है? (Yah kaun hai?)'
+                  ],
+                  answer: 'कितने बजे हैं? (Kitne baje hain?)',
+                  tip: 'बजे (baje) literally means "struck" (as in clock chimes)—used for telling time.'
+                },
+                {
+                  type: 'speak',
+                  prompt: 'Practice asking the price politely:',
+                  targetText: 'भैया, यह कितने का है?',
+                  lang: 'hi-IN',
+                  phonetic: 'Bhai-yaa, yah kit-ne kaa hai?',
+                  tip: 'Addressing shopkeepers as भैया (Bhaiya) or जी (Ji) adds instant local warmth.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'hi-u2',
+          day: 1,
+          unitNumber: 2,
+          title: 'Travel, Café & Real-Life Hindi',
+          subtitle: 'Getting around, ordering food, and making plans',
+          color: '#1E5B5E',
+          guidebook: {
+            summary: 'Ordering food and navigating is easy once you know "मुझे ... चाहिए (Mujhe ... chahiye — I want/need ...)" and "... कहाँ है? (... kahaan hai? — Where is ...?)".',
+            tips: [
+              { title: 'Magic Formula: चाहिए (Chahiye)', detail: 'Pair मुझे (Mujhe) + any noun + चाहिए (chahiye) to politely ask for anything: "मुझे चाय चाहिए" (I would like tea).' },
+              { title: 'Asking Directions', detail: 'Put the place first, then कहाँ है? (kahaan hai?): "स्टेशन कहाँ है?" (Where is the station?).' }
+            ],
+            phrases: [
+              { text: 'मुझे एक कप चाय चाहिए। (Mujhe ek cup chai chahiye.)', meaning: 'I would like a cup of tea.' },
+              { text: 'बिल दे दीजिए। (Bill de dijiye.)', meaning: 'Please give the bill.' }
+            ]
+          },
+          nodes: [
+            {
+              id: 'hi-d1-n4',
+              title: 'Café & Food Orders',
+              icon: 'coffee',
+              xp: 35,
+              exercises: [
+                {
+                  type: 'wordbank',
+                  prompt: 'Order a cup of tea in Hindi:',
+                  words: ['मुझे', 'एक', 'कप', 'चाय', 'चाहिए।', 'कहाँ'],
+                  romanMap: { 'मुझे': 'Mujhe', 'एक': 'ek', 'कप': 'cup', 'चाय': 'chai', 'चाहिए।': 'chahiye.', 'कहाँ': 'kahaan' },
+                  answer: ['मुझे', 'एक', 'कप', 'चाय', 'चाहिए।'],
+                  tip: 'Swap चाय (chai) with कॉफ़ी (coffee) or पानी (paani) to order anything!'
+                },
+                {
+                  type: 'fill',
+                  prompt: 'Say "The food is very tasty": "खाना बहुत ____ है।"',
+                  sentenceBefore: 'खाना बहुत ',
+                  sentenceAfter: ' है। (Khaana bahut ___ hai.)',
+                  choices: ['स्वादिष्ट (svaadisht)', 'ठंडा (thanda)', 'दूर (door)', 'नया (nayaa)'],
+                  answer: 'स्वादिष्ट (svaadisht)',
+                  tip: 'स्वादिष्ट (svaadisht) or टेस्टी (tasty) / बढ़िया (badhiya) are all great compliments.'
+                },
+                {
+                  type: 'listen',
+                  prompt: 'Listen and choose what the speaker is asking for:',
+                  audioText: 'कृपया बिल ले आइए',
+                  romanAudio: 'Kripya bill le aaiye',
+                  lang: 'hi-IN',
+                  options: [
+                    'Please bring the bill',
+                    'Please bring the menu',
+                    'Please pack the food',
+                    'Please give me water'
+                  ],
+                  answer: 'Please bring the bill',
+                  tip: 'ले आइए (le aaiye) means "please bring".'
+                }
+              ]
+            },
+            {
+              id: 'hi-d1-n5',
+              title: 'Day 1 Hindi Milestone',
+              icon: 'award',
+              xp: 50,
+              exercises: [
+                {
+                  type: 'match',
+                  prompt: 'Match each essential Day 1 Hindi phrase:',
+                  pairs: [
+                    { left: 'कहाँ है? (Kahaan hai?)', right: 'Where is it?' },
+                    { left: 'मुझे चाहिए (Mujhe chahiye)', right: 'I would like / need' },
+                    { left: 'धीरे बोलिए (Dheere boliye)', right: 'Please speak slowly' },
+                    { left: 'बहुत बढ़िया (Bahut badhiya)', right: 'Very good / Awesome' }
+                  ],
+                  tip: 'बहुत बढ़िया (Bahut badhiya) is one of the most versatile positive expressions in Hindi!'
+                },
+                {
+                  type: 'speak',
+                  prompt: 'Final Day 1 Hindi Shadowing Challenge:',
+                  targetText: 'मैं रोज़ हिन्दी का अभ्यास करता हूँ।',
+                  lang: 'hi-IN',
+                  phonetic: 'Main roz Hin-dee kaa abh-yaas kar-taa hoon.',
+                  tip: 'अभ्यास (abhyaas) = practice, रोज़ (roz) = daily!'
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    /* Sample Day 2 Pack for 1-Click Testing & Download */
+    const SAMPLE_DAY_2_PACK = {
+      packVersion: '1.0',
+      day: 2,
+      packName: 'Day 2 — Interviews, Travel & Natural Flow',
+      tracks: {
+        english: [
+          {
+            id: 'en-d2-u3',
+            day: 2,
+            unitNumber: 3,
+            title: 'Day 2: Interviews & Quick Thinking',
+            subtitle: 'Answering behavioral questions and buying thinking time gracefully',
+            color: '#1E5B5E',
+            guidebook: {
+              summary: 'Use smart bridge phrases ("That is a thoughtful question...") to pause for 2 seconds while organizing your thoughts.',
+              tips: [
+                { title: 'Avoid Filler Words', detail: 'Replace "umm/like" with clean transitions such as "To give you a concrete example...".' }
+              ],
+              phrases: [
+                { text: 'To give you a concrete example, last semester I led...', meaning: 'Introducing a real achievement' },
+                { text: 'What stood out to me was how quickly the team adapted.', meaning: 'Highlighting a positive insight' }
+              ]
+            },
+            nodes: [
+              {
+                id: 'en-d2-n1',
+                title: 'Smart Bridge Phrases',
+                icon: 'mic',
+                xp: 35,
+                exercises: [
+                  {
+                    type: 'mcq',
+                    prompt: 'In an interview, you need 2 seconds to think. Which phrase sounds most composed?',
+                    options: [
+                      'That is a great question—let me share a specific example.',
+                      'Wait, I do not know yet, give me a second.',
+                      'Umm, basically, like, let me think...',
+                      'Can you ask something easier first?'
+                    ],
+                    answer: 'That is a great question—let me share a specific example.',
+                    tip: 'A calm bridge phrase buys thinking time while projecting confidence.'
+                  },
+                  {
+                    type: 'wordbank',
+                    prompt: 'Build the sentence: "To give you a concrete example, I automated our weekly report."',
+                    words: ['To', 'give', 'you', 'a', 'concrete', 'example,', 'I', 'automated', 'our', 'weekly', 'report.'],
+                    answer: ['To', 'give', 'you', 'a', 'concrete', 'example,', 'I', 'automated', 'our', 'weekly', 'report.'],
+                    tip: 'Concrete numbers and actions make interview answers memorable.'
+                  },
+                  {
+                    type: 'speak',
+                    prompt: 'Speak this confident interview opener aloud:',
+                    targetText: 'What excites me most about this role is solving real engineering problems.',
+                    lang: 'en-US',
+                    phonetic: 'What ex-CITES me most about this role is SOLV-ing real en-gi-NEER-ing prob-lems.',
+                    tip: 'Smile slightly while speaking—it naturally brightens your vocal tone.'
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        hindi: [
+          {
+            id: 'hi-d2-u3',
+            day: 2,
+            unitNumber: 3,
+            title: 'Day 2: Directions & Workplace Hindi',
+            subtitle: 'Navigating cities, metro rides, and friendly office small talk',
+            color: '#D45D3E',
+            guidebook: {
+              summary: 'Combine direction words—सीधे (seedhe = straight), दाएँ (daayen = right), बाएँ (baayen = left)—with जाइए (jaaiye = please go).',
+              tips: [
+                { title: 'Asking Distance', detail: 'Use "यहाँ से कितनी दूर है? (Yahaan se kitni door hai?)" to ask "How far is it from here?".' }
+              ],
+              phrases: [
+                { text: 'मेट्रो स्टेशन यहाँ से कितनी दूर है? (Metro station yahaan se kitni door hai?)', meaning: 'How far is the metro station from here?' },
+                { text: 'सीधे जाइए, फिर बाएँ मुड़िए। (Seedhe jaaiye, phir baayen mudiye.)', meaning: 'Go straight, then turn left.' }
+              ]
+            },
+            nodes: [
+              {
+                id: 'hi-d2-n1',
+                title: 'Directions & Commuting',
+                icon: 'navigation',
+                xp: 35,
+                exercises: [
+                  {
+                    type: 'match',
+                    prompt: 'Match the Hindi direction words:',
+                    pairs: [
+                      { left: 'सीधे (Seedhe)', right: 'Straight' },
+                      { left: 'बाएँ (Baayen)', right: 'Left' },
+                      { left: 'दाएँ (Daayen)', right: 'Right' },
+                      { left: 'पास (Paas)', right: 'Nearby' }
+                    ],
+                    tip: 'Memory trick: "Baayen" (Left) starts with B, "Daayen" (Right) starts with D!'
+                  },
+                  {
+                    type: 'wordbank',
+                    prompt: 'Ask: "How far is the station from here?"',
+                    words: ['स्टेशन', 'यहाँ', 'से', 'कितनी', 'दूर', 'है?', 'पास'],
+                    romanMap: { 'स्टेशन': 'Station', 'यहाँ': 'yahaan', 'से': 'se', 'कितनी': 'kitni', 'दूर': 'door', 'है?': 'hai?', 'पास': 'paas' },
+                    answer: ['स्टेशन', 'यहाँ', 'से', 'कितनी', 'दूर', 'है?'],
+                    tip: 'यहाँ से (yahaan se) means "from here".'
+                  },
+                  {
+                    type: 'speak',
+                    prompt: 'Practice asking for directions:',
+                    targetText: 'माफ़ कीजिए, मेट्रो स्टेशन कहाँ है?',
+                    lang: 'hi-IN',
+                    phonetic: 'Maaf kee-ji-ye, me-tro sta-tion ka-haan hai?',
+                    tip: 'Starting with माफ़ कीजिए (Excuse me) always gets a helpful response.'
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       5. APP STATE & SAFE LOCALSTORAGE PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = 'vaaniflow_studio_v1';
+
+    function getTodayStr() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function createInitialState() {
+      return {
+        activeView: 'learn',
+        activeTrack: 'english',
+        showRomanization: true,
+        muted: false,
+        xp: 0,
+        dailyXp: 0,
+        dailyGoal: 50,
+        gems: 120,
+        hearts: 5,
+        maxHearts: 5,
+        streak: 1,
+        activeDates: [getTodayStr()],
+        completedNodes: {}, // { nodeId: { stars: 3, bestAccuracy: 100, completedAt: iso } }
+        mistakes: [],       // [{ id, track, prompt, correctAnswer, tip }]
+        claimedQuests: {},  // { questId: true }
+        uploadedPacks: [],  // [{ day, packName, loadedAt, tracks }]
+        lessonsCompletedToday: { english: 0, hindi: 0 },
+        bestCombo: 0
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        return { ...createInitialState(), ...parsed };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota or sandbox restrictions
+      }
+    }
+
+    let state = loadState();
+
+    // Helper: Merge default curriculum + uploaded Day packs for a track
+    function getUnitsForTrack(track) {
+      const base = DEFAULT_CURRICULUM[track] || [];
+      const extra = [];
+      (state.uploadedPacks || []).forEach(pack => {
+        if (pack.tracks && Array.isArray(pack.tracks[track])) {
+          pack.tracks[track].forEach(u => extra.push(u));
+        }
+      });
+      return [...base, ...extra];
+    }
+
+    function getAllNodesForTrack(track) {
+      return getUnitsForTrack(track).flatMap(u => u.nodes.map(n => ({ ...n, unitId: u.id, unitColor: u.color, day: u.day })));
+    }
+
+    function getNodeStatus(nodeId, track) {
+      if (state.completedNodes[nodeId]) return 'completed';
+      const nodes = getAllNodesForTrack(track);
+      const idx = nodes.findIndex(n => n.id === nodeId);
+      if (idx === 0) return 'active';
+      // Unlock if previous node is completed OR if it's the first node of a newly uploaded day
+      const prev = nodes[idx - 1];
+      if (prev && state.completedNodes[prev.id]) return 'active';
+      if (prev && nodes[idx].day > prev.day) return 'active';
+      return 'locked';
+    }
+
+    function getLeagueInfo(xp) {
+      if (xp >= 500) return { name: 'Obsidian League', level: Math.floor(xp / 60) + 1, bg: 'bg-[#1F2428]/10 text-[#1F2428]' };
+      if (xp >= 250) return { name: 'Sapphire League', level: Math.floor(xp / 60) + 1, bg: 'bg-[#1E5B5E]/15 text-[#1E5B5E]' };
+      if (xp >= 120) return { name: 'Gold League', level: Math.floor(xp / 60) + 1, bg: 'bg-[#E59A24]/15 text-[#B57511]' };
+      if (xp >= 50) return { name: 'Silver League', level: Math.floor(xp / 60) + 1, bg: 'bg-[#656E76]/15 text-[#475057]' };
+      return { name: 'Bronze League', level: Math.floor(xp / 60) + 1, bg: 'bg-[#D45D3E]/15 text-[#9D3F27]' };
+    }
+
+    function getDailyQuests() {
+      const enDone = state.lessonsCompletedToday?.english || 0;
+      const hiDone = state.lessonsCompletedToday?.hindi || 0;
+      const dualDone = (enDone > 0 ? 1 : 0) + (hiDone > 0 ? 1 : 0);
+      return [
+        {
+          id: 'q-xp-50',
+          title: 'Earn 50 XP Today',
+          current: Math.min(state.dailyXp, 50),
+          target: 50,
+          rewardGems: 25,
+          icon: 'zap'
+        },
+        {
+          id: 'q-bilingual',
+          title: 'Practice Both English & Hindi',
+          current: dualDone,
+          target: 2,
+          rewardGems: 40,
+          icon: 'globe'
+        },
+        {
+          id: 'q-combo',
+          title: 'Reach a 3x Answer Combo',
+          current: Math.min(state.bestCombo, 3),
+          target: 3,
+          rewardGems: 20,
+          icon: 'flame'
+        }
+      ];
+    }
+
+    function getAchievements() {
+      const totalCompleted = Object.keys(state.completedNodes).length;
+      const daysLoaded = 1 + (state.uploadedPacks?.length || 0);
+      return [
+        { id: 'ach-first', title: 'First Step', desc: 'Complete your very first lesson node', unlocked: totalCompleted >= 1, progress: Math.min(totalCompleted, 1), target: 1, icon: 'footprints' },
+        { id: 'ach-bilingual', title: 'Bilingual Explorer', desc: 'Complete 1 English & 1 Hindi lesson', unlocked: (state.lessonsCompletedToday.english > 0 && state.lessonsCompletedToday.hindi > 0) || (Object.keys(state.completedNodes).some(k => k.startsWith('en-')) && Object.keys(state.completedNodes).some(k => k.startsWith('hi-'))), progress: (Object.keys(state.completedNodes).some(k => k.startsWith('en-')) ? 1 : 0) + (Object.keys(state.completedNodes).some(k => k.startsWith('hi-')) ? 1 : 0), target: 2, icon: 'languages' },
+        { id: 'ach-xp100', title: 'Century Scholar', desc: 'Earn 100 total XP across tracks', unlocked: state.xp >= 100, progress: Math.min(state.xp, 100), target: 100, icon: 'award' },
+        { id: 'ach-modular', title: 'Day Builder', desc: 'Upload or load a Day 2+ lesson pack', unlocked: daysLoaded >= 2, progress: Math.min(daysLoaded - 1, 1), target: 1, icon: 'package-check' }
+      ];
+    }
+
+    /* =========================================================================
+       6. TOAST NOTIFICATIONS
+       ========================================================================= */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = type === 'error'
+        ? 'bg-[#C83E3E] text-white'
+        : type === 'info'
+        ? 'bg-[#1F2428] text-white'
+        : 'bg-[#1E5B5E] text-white';
+      el.className = `${styles} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2.5 animate-pop pointer-events-auto`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =========================================================================
+       7. RENDER SHELL, HUD, SIDEBAR & ACTIVE VIEW
+       ========================================================================= */
+    function renderAll() {
+      renderHeaderAndNav();
+      renderSidebar();
+      if (state.activeView === 'learn') renderLearnView();
+      else if (state.activeView === 'practice') renderPracticeView();
+      else if (state.activeView === 'quests') renderQuestsView();
+      else if (state.activeView === 'days') renderDaysView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderHeaderAndNav() {
+      document.getElementById('hud-streak').textContent = state.streak;
+      document.getElementById('hud-xp').textContent = state.xp;
+      document.getElementById('hud-gems').textContent = state.gems;
+      document.getElementById('hud-hearts').textContent = state.hearts;
+
+      const isHindi = state.activeTrack === 'hindi';
+      const trackBadge = document.getElementById('header-track-badge');
+      trackBadge.textContent = isHindi ? 'हिन्दी Daily Track' : 'English Fluency Track';
+      trackBadge.className = isHindi
+        ? 'px-3 py-1 rounded-full text-xs font-bold bg-[#D45D3E]/12 text-[#D45D3E]'
+        : 'px-3 py-1 rounded-full text-xs font-bold bg-[#1E5B5E]/12 text-[#1E5B5E]';
+
+      const maxDay = Math.max(1, ...(state.uploadedPacks || []).map(p => p.day || 1));
+      document.getElementById('header-day-count').textContent = maxDay > 1 ? `Days 1–${maxDay} Loaded` : 'Day 1 Active';
+
+      // Desktop Nav Active State
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === state.activeView;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold text-sm bg-[#1E5B5E]/10 text-[#1E5B5E] border border-[#1E5B5E]/20 transition-all'
+          : 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-semibold text-sm text-[#475057] hover:bg-[#FAF7F2] transition-all border border-transparent';
+      });
+
+      // Mobile Nav Active State
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === state.activeView;
+        btn.className = active
+          ? 'mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-bold text-[#1E5B5E]'
+          : 'mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-semibold text-[#656E76]';
+      });
+
+      // Mistakes badge
+      const mBadge = document.getElementById('nav-mistakes-badge');
+      if (state.mistakes.length > 0) {
+        mBadge.textContent = state.mistakes.length;
+        mBadge.classList.remove('hidden');
+      } else {
+        mBadge.classList.add('hidden');
+      }
+
+      // Track Switcher Buttons
+      document.querySelectorAll('.track-switch-btn').forEach(btn => {
+        const active = btn.dataset.track === state.activeTrack;
+        if (active) {
+          btn.className = btn.dataset.track === 'hindi'
+            ? 'track-switch-btn py-2.5 px-2 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 transition-all border-2 bg-[#D45D3E]/10 border-[#D45D3E] text-[#9D3F27]'
+            : 'track-switch-btn py-2.5 px-2 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 transition-all border-2 bg-[#1E5B5E]/10 border-[#1E5B5E] text-[#133E40]';
+        } else {
+          btn.className = 'track-switch-btn py-2.5 px-2 rounded-xl text-xs font-bold flex flex-col items-center gap-1 transition-all border-2 bg-white border-[#E8E0D5] text-[#656E76] hover:border-[#CFC3B3]';
+        }
+      });
+
+      document.querySelectorAll('.track-switch-pill').forEach(btn => {
+        const active = btn.dataset.track === state.activeTrack;
+        btn.className = active
+          ? `track-switch-pill px-2.5 py-1 rounded-lg text-xs font-extrabold text-white ${btn.dataset.track === 'hindi' ? 'bg-[#D45D3E]' : 'bg-[#1E5B5E]'}`
+          : 'track-switch-pill px-2.5 py-1 rounded-lg text-xs font-bold text-[#656E76]';
+      });
+
+      // Romanization toggle visibility for Hindi
+      const romanWrap = document.getElementById('roman-toggle-wrap');
+      const romanBtn = document.getElementById('toggle-roman-btn');
+      if (isHindi) {
+        romanWrap.classList.remove('hidden');
+        romanWrap.classList.add('flex');
+        romanBtn.className = `w-10 h-5 rounded-full p-0.5 transition-colors flex items-center ${state.showRomanization ? 'bg-[#D45D3E]' : 'bg-[#D2C8BA]'}`;
+        romanBtn.firstElementChild.className = `w-4 h-4 rounded-full bg-white shadow transform transition-transform ${state.showRomanization ? 'translate-x-5' : 'translate-x-0'}`;
+      } else {
+        romanWrap.classList.add('hidden');
+        romanWrap.classList.remove('flex');
+      }
+
+      // Sound icon
+      const sIcon = document.getElementById('sound-icon');
+      sIcon.setAttribute('data-lucide', state.muted ? 'volume-x' : 'volume-2');
+    }
+
+    function renderSidebar() {
+      document.getElementById('sidebar-mascot').innerHTML = getMascotSVG(state.dailyXp >= state.dailyGoal ? 'celebrate' : 'happy', 54);
+      const league = getLeagueInfo(state.xp);
+      const lBadge = document.getElementById('league-badge');
+      lBadge.textContent = league.name;
+      lBadge.className = `text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${league.bg}`;
+      document.getElementById('level-label').textContent = `Lv. ${league.level}`;
+
+      const tipEl = document.getElementById('mascot-tip');
+      if (state.dailyXp >= state.dailyGoal) {
+        tipEl.textContent = 'Daily XP goal crushed! Try switching tracks or uploading Day 2 to keep your momentum.';
+      } else if (state.activeTrack === 'hindi') {
+        tipEl.textContent = 'नमस्ते! Tap the glowing node to practice spoken Hindi with audio & Romanized hints.';
+      } else {
+        tipEl.textContent = 'Pick up your glowing node—just 3 minutes builds real conversational reflex!';
+      }
+
+      const pct = Math.min(100, Math.round((state.dailyXp / state.dailyGoal) * 100));
+      document.getElementById('daily-goal-text').textContent = `${state.dailyXp} / ${state.dailyGoal} XP`;
+      document.getElementById('daily-goal-bar').style.width = `${pct}%`;
+
+      // Quests snippet
+      const quests = getDailyQuests();
+      const qContainer = document.getElementById('sidebar-quests-list');
+      qContainer.innerHTML = quests.map(q => {
+        const qPct = Math.min(100, Math.round((q.current / q.target) * 100));
+        const ready = q.current >= q.target && !state.claimedQuests[q.id];
+        const claimed = !!state.claimedQuests[q.id];
+        return `
+          <div class="p-3 rounded-2xl bg-[#FAF7F2] border border-[#EAE2D6]">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold">
+              <span class="text-[#1F2428] truncate">${escapeHtml(q.title)}</span>
+              ${claimed
+                ? '<span class="text-[11px] text-[#268253] font-extrabold">Claimed ✓</span>'
+                : ready
+                ? `<button data-claim-quest="${q.id}" class="px-2.5 py-1 rounded-lg bg-[#7A4473] text-white text-[11px] font-extrabold hover:bg-[#63355D]">+${q.rewardGems} 💎</button>`
+                : `<span class="text-[#656E76]">${q.current}/${q.target}</span>`
+              }
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#E8E0D5] mt-2 overflow-hidden">
+              <div class="h-full rounded-full ${claimed ? 'bg-[#268253]' : 'bg-[#7A4473]'} transition-all" style="width:${qPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 14-Day Calendar
+      document.getElementById('calendar-streak-label').textContent = `${state.streak} day streak`;
+      const calGrid = document.getElementById('streak-calendar-grid');
+      const today = new Date();
+      let calHtml = '';
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const isActive = state.activeDates.includes(key);
+        const isToday = i === 0;
+        calHtml += `
+          <div title="${key}" class="aspect-square rounded-xl flex flex-col items-center justify-center text-[10px] font-bold border ${
+            isActive
+              ? 'bg-[#E59A24] text-white border-[#C98416] shadow-xs'
+              : 'bg-[#FAF7F2] text-[#8E969E] border-[#EAE2D6]'
+          } ${isToday ? 'ring-2 ring-[#1E5B5E] ring-offset-1' : ''}">
+            <span>${d.getDate()}</span>
+          </div>
+        `;
+      }
+      calGrid.innerHTML = calHtml;
+    }
+
+    /* =========================================================================
+       8. VIEW 1: INTERACTIVE DUOLINGO-STYLE LEARNING PATH (DISTINCT STUDIO UI)
+       ========================================================================= */
+    function renderLearnView() {
+      const units = getUnitsForTrack(state.activeTrack);
+      const isHindi = state.activeTrack === 'hindi';
+      const main = document.getElementById('main-view');
+
+      const allNodes = getAllNodesForTrack(state.activeTrack);
+      const doneCount = allNodes.filter(n => state.completedNodes[n.id]).length;
+
+      let html = `
+        <div class="space-y-7">
+          <!-- Hero Track Strip -->
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider ${isHindi ? 'text-[#D45D3E]' : 'text-[#1E5B5E]'}">
+                <span class="w-2 h-2 rounded-full ${isHindi ? 'bg-[#D45D3E]' : 'bg-[#1E5B5E]'}"></span>
+                ${isHindi ? 'Hindi Spoken & Script Path' : 'English Fluency & Career Path'}
+              </div>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-[#1F2428] mt-1">
+                ${isHindi ? 'नमस्ते! Your Daily Hindi Journey' : 'Build Unstoppable English Fluency'}
+              </h1>
+              <p class="text-xs sm:text-sm text-[#656E76] mt-1">
+                ${doneCount} of ${allNodes.length} lessons mastered · Tap the glowing stone to begin.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="hero-start-next-btn" class="btn-3d ${isHindi ? 'btn-terracotta' : 'btn-teal'} px-5 py-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                Start Next Lesson
+              </button>
+            </div>
+          </div>
+      `;
+
+      // Render Each Unit + S-Curve Stepping-Stone Path
+      const offsets = [0, 56, 82, 34, -44, -78, -32];
+      units.forEach((unit) => {
+        const unitDone = unit.nodes.filter(n => state.completedNodes[n.id]).length;
+        const unitPct = unit.nodes.length ? Math.round((unitDone / unit.nodes.length) * 100) : 0;
+
+        html += `
+          <section class="bg-white rounded-3xl border border-[#E8E0D5] overflow-hidden shadow-sm">
+            <!-- Unit Header Banner -->
+            <div class="p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="background: linear-gradient(135deg, ${unit.color}, ${darkenHex(unit.color, 18)})">
+              <div>
+                <div class="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest text-white/80">
+                  <span class="px-2 py-0.5 rounded-full bg-white/15">Day ${unit.day || 1}</span>
+                  <span>Unit ${unit.unitNumber}</span>
+                  <span>·</span>
+                  <span>${unitDone}/${unit.nodes.length} Done</span>
+                </div>
+                <h2 class="font-display font-extrabold text-lg sm:text-xl mt-1.5">${escapeHtml(unit.title)}</h2>
+                <p class="text-xs text-white/85 mt-0.5">${escapeHtml(unit.subtitle)}</p>
+              </div>
+              <button data-open-guide="${unit.id}" class="shrink-0 bg-white/15 hover:bg-white/25 border border-white/25 text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-colors self-start sm:self-center">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                Guidebook
+              </button>
+            </div>
+
+            <!-- Thin Unit Progress Strip -->
+            <div class="h-1.5 w-full bg-[#F1EAE0]">
+              <div class="h-full transition-all duration-500" style="width:${unitPct}%; background-color:${unit.color}"></div>
+            </div>
+
+            <!-- Winding Constellation Path -->
+            <div class="py-9 px-4 sm:px-8 relative bg-[radial-gradient(#E8E0D5_1px,transparent_1px)] [background-size:20px_20px]">
+              <div class="flex flex-col items-center gap-8 relative z-10">
+                ${unit.nodes.map((node, idx) => {
+                  const status = getNodeStatus(node.id, state.activeTrack);
+                  const offsetX = offsets[idx % offsets.length];
+                  const completedInfo = state.completedNodes[node.id];
+                  const isActive = status === 'active';
+                  const isDone = status === 'completed';
+                  const isLocked = status === 'locked';
+
+                  const nodeBg = isDone
+                    ? 'bg-[#E59A24] text-white border-[#F8D389]'
+                    : isActive
+                    ? (isHindi ? 'bg-[#D45D3E] text-white border-[#F3B09E]' : 'bg-[#1E5B5E] text-white border-[#82C3C5]')
+                    : 'bg-[#EDE6DC] text-[#9A9185] border-[#DFD6C9]';
+
+                  const nodeShadow = isDone ? '#B57511' : isActive ? (isHindi ? '#9D3F27' : '#133E40') : '#C9BFB0';
+                  const pulseCls = isActive ? (isHindi ? 'node-active-hi' : 'node-active-en') : '';
+
+                  return `
+                    <div class="relative flex flex-col items-center group" style="transform: translateX(${offsetX}px);">
+                      ${isActive ? `
+                        <div class="mb-2 px-3 py-1 rounded-full bg-[#1F2428] text-white text-[11px] font-extrabold tracking-wide shadow-md animate-bounce">
+                          START · +${node.xp} XP
+                        </div>
+                      ` : ''}
+
+                      <div class="relative flex items-center">
+                        <button
+                          data-start-node="${node.id}"
+                          ${isLocked ? 'data-locked="true"' : ''}
+                          style="--node-shadow:${nodeShadow}; box-shadow: 0 6px 0 0 ${nodeShadow};"
+                          class="w-20 h-20 rounded-[26px] border-4 ${nodeBg} ${pulseCls} flex items-center justify-center transition-transform active:translate-y-1 cursor-pointer relative"
+                          aria-label="${escapeHtml(node.title)}"
+                        >
+                          <i data-lucide="${isDone ? 'check' : isLocked ? 'lock' : (node.icon || 'star')}" class="w-8 h-8"></i>
+                          ${isDone ? `
+                            <span class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#268253] border-2 border-white text-white flex items-center justify-center text-[10px] font-extrabold shadow">
+                              ★
+                            </span>
+                          ` : ''}
+                        </button>
+
+                        ${isActive ? `
+                          <div class="hidden sm:block absolute left-24 top-1/2 -translate-y-1/2 float-mascot pointer-events-none">
+                            ${getMascotSVG('happy', 52)}
+                          </div>
+                        ` : ''}
+                      </div>
+
+                      <div class="mt-3 text-center max-w-[180px]">
+                        <div class="text-xs font-extrabold ${isLocked ? 'text-[#9A9185]' : 'text-[#1F2428]'}">${escapeHtml(node.title)}</div>
+                        <div class="text-[11px] font-semibold text-[#656E76] mt-0.5">
+                          ${isDone ? `Mastered (${completedInfo.bestAccuracy}% acc)` : `${node.exercises.length} exercises · ${node.xp} XP`}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      });
+
+      // Modular Next-Day Upload Footer directly on the path
+      html += `
+        <div class="bg-[#FAF7F2] rounded-3xl border-2 border-dashed border-[#D6CBB9] p-6 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-white border border-[#E8E0D5] flex items-center justify-center mx-auto text-[#1E5B5E] shadow-xs">
+            <i data-lucide="folder-plus" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display font-extrabold text-base text-[#1F2428] mt-3">Ready for Day ${Math.max(1, ...(state.uploadedPacks || []).map(p => p.day || 1)) + 1}?</h3>
+          <p class="text-xs text-[#656E76] max-w-md mx-auto mt-1">Upload a new Day JSON file to append fresh units right below this path—or test it instantly with our built-in Day 2 pack.</p>
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <button id="path-upload-day-btn" class="btn-3d btn-teal px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Upload Day JSON
+            </button>
+            <button id="path-demo-day2-btn" class="btn-3d btn-cream px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-[#D45D3E]"></i>
+              Try Built-In Day 2 Pack
+            </button>
+          </div>
+        </div>
+      </div>
+      `;
+
+      main.innerHTML = html;
+
+      // Wire events
+      document.getElementById('hero-start-next-btn')?.addEventListener('click', () => {
+        const nextNode = allNodes.find(n => getNodeStatus(n.id, state.activeTrack) === 'active') || allNodes[0];
+        if (nextNode) startLesson(nextNode.id);
+      });
+      document.getElementById('path-upload-day-btn')?.addEventListener('click', () => document.getElementById('day-upload-input').click());
+      document.getElementById('path-demo-day2-btn')?.addEventListener('click', loadDemoDay2Pack);
+
+      main.querySelectorAll('[data-open-guide]').forEach(btn => {
+        btn.addEventListener('click', () => openGuidebook(btn.dataset.openGuide));
+      });
+      main.querySelectorAll('[data-start-node]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.locked === 'true') {
+            SoundFX.wrong();
+            showToast('Complete the glowing lesson above to unlock this stone!', 'info');
+            return;
+          }
+          startLesson(btn.dataset.startNode);
+        });
+      });
+    }
+
+    function darkenHex(hex, percent) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      const r = Math.max(0, (num >> 16) - Math.round(2.55 * percent));
+      const g = Math.max(0, ((num >> 8) & 0x00FF) - Math.round(2.55 * percent));
+      const b = Math.max(0, (num & 0x0000FF) - Math.round(2.55 * percent));
+      return `#${(r << 16 | g << 8 | b).toString(16).padStart(6, '0')}`;
+    }
+
+    /* =========================================================================
+       9. VIEW 2: PRACTICE STUDIO (FLASHCARDS + MISTAKE VAULT + HEART EARNER)
+       ========================================================================= */
+    let flashcardIdx = 0;
+    let flashcardFlipped = false;
+
+    const FLASHCARDS = {
+      english: [
+        { front: 'Walk me through...', back: 'Explain step by step', example: 'Could you walk me through the test results?' },
+        { front: 'On the same page', back: 'Sharing the exact same understanding', example: 'Let us confirm so everyone is on the same page.' },
+        { front: 'Put off', back: 'Postpone / delay', example: 'Do not put off your daily 5-minute practice.' },
+        { front: 'Heads up', back: 'Advance friendly warning/notice', example: 'Just a quick heads up: the meeting moved to 4 PM.' },
+        { front: 'Main takeaway', back: 'Core lesson or key conclusion', example: 'The main takeaway is to practice speaking aloud.' }
+      ],
+      hindi: [
+        { front: 'आप कैसे हैं?', sub: 'Aap kaise hain?', back: 'How are you? (Polite)', example: 'नमस्ते, आप कैसे हैं?' },
+        { front: 'थोड़ा धीरे बोलिए', sub: 'Thoda dheere boliye', back: 'Please speak a little slowly', example: 'माफ़ कीजिए, थोड़ा धीरे बोलिए।' },
+        { front: 'मुझे ... चाहिए', sub: 'Mujhe ... chahiye', back: 'I would like / need ...', example: 'मुझे एक कप चाय चाहिए।' },
+        { front: 'कितने का है?', sub: 'Kitne ka hai?', back: 'How much does it cost?', example: 'भैया, यह कितने का है?' },
+        { front: 'बहुत बढ़िया!', sub: 'Bahut badhiya!', back: 'Awesome / Very good!', example: 'आपकी हिन्दी बहुत बढ़िया है!' }
+      ]
+    };
+
+    function renderPracticeView() {
+      const main = document.getElementById('main-view');
+      const cards = FLASHCARDS[state.activeTrack] || FLASHCARDS.english;
+      const card = cards[flashcardIdx % cards.length];
+      const isHindi = state.activeTrack === 'hindi';
+
+      main.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-[#1F2428]">Practice Studio</h1>
+              <p class="text-xs sm:text-sm text-[#656E76] mt-1">Drill spaced-repetition flashcards, clear your mistake vault, and earn hearts back.</p>
+            </div>
+            <button id="earn-hearts-drill-btn" class="btn-3d btn-terracotta px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2 self-start sm:self-center">
+              <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+              Quick +2 Hearts Refill
+            </button>
+          </div>
+
+          <!-- Interactive 3D Flashcard Deck -->
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display font-bold text-base text-[#1F2428] flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-[#1E5B5E]"></i>
+                ${isHindi ? 'Hindi' : 'English'} Spaced Flashcards (${(flashcardIdx % cards.length) + 1}/${cards.length})
+              </h2>
+              <button id="fc-audio-btn" class="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#E8E0D5] hover:border-[#1E5B5E] text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="volume-2" class="w-4 h-4 text-[#1E5B5E]"></i>
+                Listen
+              </button>
+            </div>
+
+            <div id="flashcard-box" class="perspective-1000 cursor-pointer select-none">
+              <div class="relative w-full min-h-[210px] transform-style-3d ${flashcardFlipped ? 'rotate-y-180' : ''}">
+                <!-- Front -->
+                <div class="absolute inset-0 backface-hidden rounded-3xl bg-[#FAF7F2] border-2 border-[#E8E0D5] p-6 flex flex-col items-center justify-center text-center">
+                  <span class="text-[11px] font-bold uppercase tracking-widest text-[#656E76] mb-2">Tap card to reveal</span>
+                  <div class="font-display font-extrabold text-2xl sm:text-3xl text-[#1F2428] devanagari">${escapeHtml(card.front)}</div>
+                  ${card.sub && state.showRomanization ? `<div class="text-sm font-semibold text-[#D45D3E] mt-2">${escapeHtml(card.sub)}</div>` : ''}
+                </div>
+                <!-- Back -->
+                <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-3xl bg-[#1E5B5E] text-white p-6 flex flex-col items-center justify-center text-center">
+                  <span class="text-[11px] font-bold uppercase tracking-widest text-white/70 mb-2">Meaning & Usage</span>
+                  <div class="font-display font-extrabold text-xl sm:text-2xl">${escapeHtml(card.back)}</div>
+                  <p class="text-xs sm:text-sm text-white/85 mt-3 bg-white/10 px-4 py-2 rounded-xl devanagari">“${escapeHtml(card.example)}”</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 flex items-center justify-between gap-3">
+              <button id="fc-prev-btn" class="btn-3d btn-cream px-4 py-2.5 rounded-xl text-xs font-bold">← Previous</button>
+              <button id="fc-gotit-btn" class="btn-3d btn-teal px-5 py-2.5 rounded-xl text-xs font-bold">Got It (+5 XP)</button>
+              <button id="fc-next-btn" class="btn-3d btn-cream px-4 py-2.5 rounded-xl text-xs font-bold">Next →</button>
+            </div>
+          </div>
+
+          <!-- Mistake Vault -->
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="font-display font-bold text-base text-[#1F2428] flex items-center gap-2">
+                  <i data-lucide="shield-alert" class="w-4 h-4 text-[#D45D3E]"></i>
+                  Mistake Vault (${state.mistakes.length})
+                </h2>
+                <p class="text-xs text-[#656E76] mt-0.5">Any missed exercise is saved here so you can review and master it.</p>
+              </div>
+              ${state.mistakes.length > 0 ? `<button id="clear-mistakes-btn" class="text-xs font-bold text-[#1E5B5E] hover:underline">Mark All Reviewed</button>` : ''}
+            </div>
+            ${state.mistakes.length === 0 ? `
+              <div class="p-6 rounded-2xl bg-[#FAF7F2] border border-[#EAE2D6] text-center">
+                <p class="text-sm font-bold text-[#1F2428]">Clean slate! Zero pending mistakes.</p>
+                <p class="text-xs text-[#656E76] mt-1">Take a lesson on the Learning Path—any tricky items will automatically appear here.</p>
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${state.mistakes.map((m, idx) => `
+                  <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${m.track === 'hindi' ? 'bg-[#D45D3E]/15 text-[#D45D3E]' : 'bg-[#1E5B5E]/15 text-[#1E5B5E]'}">${m.track}</span>
+                      <div class="text-xs font-bold text-[#1F2428] mt-1.5">${escapeHtml(m.prompt)}</div>
+                      <div class="text-xs font-extrabold text-[#268253] mt-1 devanagari">✓ ${escapeHtml(m.correctAnswer)}</div>
+                      ${m.tip ? `<div class="text-[11px] text-[#656E76] mt-1">${escapeHtml(m.tip)}</div>` : ''}
+                    </div>
+                    <button data-resolve-mistake="${idx}" class="shrink-0 btn-3d btn-cream px-3 py-2 rounded-xl text-xs font-bold">Mastered ✓</button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('flashcard-box').addEventListener('click', () => {
+        SoundFX.tap();
+        flashcardFlipped = !flashcardFlipped;
+        renderPracticeView();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('fc-audio-btn').addEventListener('click', () => {
+        speakText(card.front, isHindi ? 'hi-IN' : 'en-US', false);
+      });
+      document.getElementById('fc-prev-btn').addEventListener('click', () => {
+        flashcardIdx = (flashcardIdx - 1 + cards.length) % cards.length;
+        flashcardFlipped = false;
+        renderPracticeView();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('fc-next-btn').addEventListener('click', () => {
+        flashcardIdx = (flashcardIdx + 1) % cards.length;
+        flashcardFlipped = false;
+        renderPracticeView();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('fc-gotit-btn').addEventListener('click', () => {
+        SoundFX.correct();
+        addXp(5);
+        flashcardIdx = (flashcardIdx + 1) % cards.length;
+        flashcardFlipped = false;
+        showToast('+5 XP earned from flashcard review!');
+        renderAll();
+      });
+      document.getElementById('earn-hearts-drill-btn').addEventListener('click', () => {
+        if (state.hearts >= state.maxHearts) {
+          showToast('Your hearts are already full (5/5)!', 'info');
+          return;
+        }
+        state.hearts = Math.min(state.maxHearts, state.hearts + 2);
+        saveState();
+        SoundFX.correct();
+        showToast('+2 Hearts restored through Practice Studio!');
+        renderAll();
+      });
+      document.getElementById('clear-mistakes-btn')?.addEventListener('click', () => {
+        state.mistakes = [];
+        saveState();
+        showToast('Mistake vault cleared!');
+        renderAll();
+      });
+      main.querySelectorAll('[data-resolve-mistake]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.resolveMistake);
+          state.mistakes.splice(i, 1);
+          addXp(5);
+          saveState();
+          SoundFX.correct();
+          showToast('Mistake mastered! +5 XP');
+          renderAll();
+        });
+      });
+    }
+
+    /* =========================================================================
+       10. VIEW 3: QUESTS, ACHIEVEMENTS & ANALYTICS
+       ========================================================================= */
+    function renderQuestsView() {
+      const main = document.getElementById('main-view');
+      const quests = getDailyQuests();
+      const achievements = getAchievements();
+
+      main.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-6 shadow-sm">
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-[#1F2428]">Quests & Achievements</h1>
+            <p class="text-xs sm:text-sm text-[#656E76] mt-1">Claim daily gem chests and unlock studio milestones across English & Hindi.</p>
+
+            <div class="mt-5 grid gap-3">
+              ${quests.map(q => {
+                const pct = Math.min(100, Math.round((q.current / q.target) * 100));
+                const ready = q.current >= q.target && !state.claimedQuests[q.id];
+                const claimed = !!state.claimedQuests[q.id];
+                return `
+                  <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5 flex-1">
+                      <div class="w-11 h-11 rounded-2xl bg-[#7A4473]/12 text-[#7A4473] flex items-center justify-center shrink-0">
+                        <i data-lucide="${q.icon}" class="w-5 h-5"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="font-bold text-sm text-[#1F2428]">${escapeHtml(q.title)}</div>
+                        <div class="w-full h-2.5 rounded-full bg-[#E8E0D5] mt-2 overflow-hidden">
+                          <div class="h-full rounded-full ${claimed ? 'bg-[#268253]' : 'bg-[#7A4473]'}" style="width:${pct}%"></div>
+                        </div>
+                        <div class="text-[11px] font-semibold text-[#656E76] mt-1">${q.current} / ${q.target} completed</div>
+                      </div>
+                    </div>
+                    ${claimed
+                      ? `<span class="px-4 py-2 rounded-xl bg-[#268253]/12 text-[#268253] text-xs font-extrabold">Claimed ✓</span>`
+                      : ready
+                      ? `<button data-claim-quest="${q.id}" class="btn-3d btn-plum px-4 py-2.5 rounded-xl text-xs font-extrabold">Claim +${q.rewardGems} 💎</button>`
+                      : `<span class="px-3 py-1.5 rounded-xl bg-white border border-[#E8E0D5] text-xs font-bold text-[#656E76]">Reward: ${q.rewardGems} 💎</span>`
+                    }
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-6 shadow-sm">
+            <h2 class="font-display font-extrabold text-lg text-[#1F2428] mb-4">Milestone Badges</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              ${achievements.map(a => `
+                <div class="p-4 rounded-2xl border-2 ${a.unlocked ? 'bg-[#FFFDF8] border-[#E59A24]' : 'bg-[#FAF7F2] border-[#E8E0D5] opacity-80'} flex items-start gap-3.5">
+                  <div class="w-12 h-12 rounded-2xl ${a.unlocked ? 'bg-[#E59A24] text-white' : 'bg-[#E8E0D5] text-[#8E969E]'} flex items-center justify-center shrink-0">
+                    <i data-lucide="${a.icon}" class="w-6 h-6"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-sm text-[#1F2428]">${escapeHtml(a.title)}</span>
+                      ${a.unlocked ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#E59A24]/15 text-[#B57511]">Unlocked</span>' : ''}
+                    </div>
+                    <p class="text-xs text-[#656E76] mt-0.5">${escapeHtml(a.desc)}</p>
+                    <div class="text-[11px] font-bold text-[#1E5B5E] mt-2">${a.progress} / ${a.target}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       11. VIEW 4: SAVE PROGRESS & MODULAR DAY 2 / DAY 3 UPLOAD MANAGER
+       ========================================================================= */
+    function renderDaysView() {
+      const main = document.getElementById('main-view');
+      const packs = state.uploadedPacks || [];
+
+      main.innerHTML = `
+        <div class="space-y-6">
+          <!-- Save & Restore Progress -->
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-6 shadow-sm">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#1E5B5E]">Portable Backup</span>
+                <h1 class="font-display font-extrabold text-xl sm:text-2xl text-[#1F2428] mt-1">Save Progress & Modular Day Packs</h1>
+                <p class="text-xs sm:text-sm text-[#656E76] mt-1">Export your full learning state (XP, streak, completed nodes, uploaded days) as a file, or upload new daily lesson packs to expand your path.</p>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 mt-5">
+              <div class="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5]">
+                <h3 class="font-bold text-sm text-[#1F2428] flex items-center gap-2">
+                  <i data-lucide="download-cloud" class="w-4 h-4 text-[#1E5B5E]"></i>
+                  Save / Export Progress
+                </h3>
+                <p class="text-xs text-[#656E76] mt-1.5">Downloads a portable <code>vaaniflow-progress.json</code> file with all your XP, streaks, completed lessons, and loaded Day packs.</p>
+                <button id="days-export-progress-btn" class="mt-4 w-full btn-3d btn-teal py-2.5 rounded-xl text-xs font-extrabold">
+                  Download Progress File (.json)
+                </button>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5]">
+                <h3 class="font-bold text-sm text-[#1F2428] flex items-center gap-2">
+                  <i data-lucide="upload-cloud" class="w-4 h-4 text-[#7A4473]"></i>
+                  Restore Saved Progress
+                </h3>
+                <p class="text-xs text-[#656E76] mt-1.5">Upload a previously saved <code>vaaniflow-progress.json</code> file to restore your streak, XP, and unlocked lessons anytime.</p>
+                <button id="days-import-progress-btn" class="mt-4 w-full btn-3d btn-plum py-2.5 rounded-xl text-xs font-extrabold">
+                  Upload Progress File (.json)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload New Day Lesson Pack -->
+          <div class="bg-white rounded-3xl border border-[#E8E0D5] p-6 shadow-sm">
+            <h2 class="font-display font-extrabold text-lg text-[#1F2428] flex items-center gap-2">
+              <i data-lucide="package-plus" class="w-5 h-5 text-[#D45D3E]"></i>
+              Add Day 2, Day 3+ Lesson Packs
+            </h2>
+            <p class="text-xs sm:text-sm text-[#656E76] mt-1">Upload any compatible Day JSON pack and its English & Hindi units immediately appear on your Learning Path.</p>
+
+            <div class="mt-4 flex flex-wrap gap-3">
+              <button id="days-upload-pack-btn" class="btn-3d btn-terracotta px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                Upload Day JSON Pack
+              </button>
+              <button id="days-load-demo-btn" class="btn-3d btn-cream px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-[#D45D3E]"></i>
+                Load Sample Day 2 Now
+              </button>
+              <button id="days-download-template-btn" class="btn-3d btn-cream px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2">
+                <i data-lucide="file-json" class="w-4 h-4 text-[#1E5B5E]"></i>
+                Download Day 2 Template (.json)
+              </button>
+            </div>
+
+            <!-- Loaded Days List -->
+            <div class="mt-6">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-[#656E76] mb-3">Active Curriculum Modules</div>
+              <div class="space-y-2.5">
+                <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5] flex items-center justify-between">
+                  <div>
+                    <div class="text-sm font-bold text-[#1F2428]">Day 1 — Core Foundations (Built-In)</div>
+                    <div class="text-xs text-[#656E76]">2 English Units (5 nodes) · 2 Hindi Units (5 nodes)</div>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-[#268253]/12 text-[#268253] text-xs font-extrabold">Active</span>
+                </div>
+                ${packs.map((p, idx) => `
+                  <div class="p-4 rounded-2xl bg-[#FFFDF8] border border-[#E59A24]/50 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-[#1F2428]">${escapeHtml(p.packName || `Day ${p.day} Pack`)}</div>
+                      <div class="text-xs text-[#656E76]">Day ${p.day} · ${(p.tracks?.english?.length || 0)} English unit(s), ${(p.tracks?.hindi?.length || 0)} Hindi unit(s)</div>
+                    </div>
+                    <button data-remove-pack="${idx}" class="px-3 py-1.5 rounded-xl bg-[#C83E3E]/10 text-[#C83E3E] hover:bg-[#C83E3E]/20 text-xs font-bold">Remove</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('days-export-progress-btn').addEventListener('click', exportProgressFile);
+      document.getElementById('days-import-progress-btn').addEventListener('click', () => document.getElementById('progress-upload-input').click());
+      document.getElementById('days-upload-pack-btn').addEventListener('click', () => document.getElementById('day-upload-input').click());
+      document.getElementById('days-load-demo-btn').addEventListener('click', loadDemoDay2Pack);
+      document.getElementById('days-download-template-btn').addEventListener('click', () => {
+        downloadJson(SAMPLE_DAY_2_PACK, 'vaaniflow-day2-template.json');
+        showToast('Downloaded Day 2 JSON template!');
+      });
+      main.querySelectorAll('[data-remove-pack]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.removePack);
+          state.uploadedPacks.splice(i, 1);
+          saveState();
+          showToast('Removed Day pack from path.', 'info');
+          renderAll();
+        });
+      });
+    }
+
+    /* =========================================================================
+       12. INTERACTIVE LESSON ENGINE (6 EXERCISE TYPES)
+       ========================================================================= */
+    let lessonSession = null;
+
+    function startLesson(nodeId) {
+      if (state.hearts <= 0) {
+        openHeartsModal();
+        return;
+      }
+      const nodes = getAllNodesForTrack(state.activeTrack);
+      const node = nodes.find(n => n.id === nodeId);
+      if (!node) return;
+
+      SoundFX.tap();
+      lessonSession = {
+        node,
+        track: state.activeTrack,
+        index: 0,
+        correctCount: 0,
+        combo: 0,
+        maxCombo: 0,
+        startTime: Date.now(),
+        checked: false,
+        isCorrect: false,
+        // Per-exercise working inputs
+        selectedOption: null,
+        wordBankBuilt: [],
+        matchLeft: null,
+        matchedPairs: [], // indices of matched pairs
+        matchWrongFlash: false,
+        speakDone: false,
+        speakTranscript: ''
+      };
+
+      const modal = document.getElementById('lesson-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderLessonStep();
+    }
+
+    function closeLesson() {
+      const modal = document.getElementById('lesson-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      lessonSession = null;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      renderAll();
+    }
+
+    function renderLessonStep() {
+      if (!lessonSession) return;
+      const { node, index, combo } = lessonSession;
+      const total = node.exercises.length;
+      const pct = Math.round((index / total) * 100);
+      document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+      document.getElementById('lesson-hearts-count').textContent = state.hearts;
+
+      const comboPill = document.getElementById('lesson-combo-pill');
+      if (combo >= 2) {
+        comboPill.classList.remove('hidden');
+        comboPill.classList.add('flex');
+        document.getElementById('lesson-combo-text').textContent = `${combo}x Combo`;
+      } else {
+        comboPill.classList.add('hidden');
+        comboPill.classList.remove('flex');
+      }
+
+      if (index >= total) {
+        renderLessonComplete();
+        return;
+      }
+
+      const ex = node.exercises[index];
+      const stage = document.getElementById('lesson-stage');
+      const footer = document.getElementById('lesson-footer');
+      const feedbackArea = document.getElementById('lesson-feedback-area');
+      const actionBtn = document.getElementById('lesson-action-btn');
+
+      // Reset footer style if not checked
+      if (!lessonSession.checked) {
+        footer.className = 'border-t-2 border-[#E8E0D5] bg-white px-4 sm:px-6 py-4 transition-colors duration-200';
+        feedbackArea.innerHTML = `<button id="lesson-skip-btn" class="btn-3d btn-cream px-5 py-3 rounded-2xl text-sm font-bold">Skip</button>`;
+        document.getElementById('lesson-skip-btn').addEventListener('click', () => {
+          lessonSession.combo = 0;
+          nextExercise();
+        });
+        actionBtn.textContent = 'Check Answer';
+        actionBtn.className = `btn-3d ${lessonSession.track === 'hindi' ? 'btn-terracotta' : 'btn-teal'} px-8 py-3.5 rounded-2xl text-sm font-extrabold tracking-wide uppercase disabled:opacity-40 disabled:cursor-not-allowed`;
+        actionBtn.disabled = !canCheckCurrentExercise(ex);
+      }
+
+      const typeLabel = {
+        mcq: 'Multiple Choice',
+        wordbank: 'Build the Sentence',
+        listen: 'Listening Lab',
+        match: 'Match the Pairs',
+        fill: 'Fill in the Blank',
+        speak: 'Speak & Shadow'
+      }[ex.type] || 'Practice';
+
+      let bodyHtml = `
+        <div class="mb-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E8E0D5] text-[11px] font-extrabold uppercase tracking-wider text-[#656E76] mb-3">
+            <span>${typeLabel}</span>
+            <span>·</span>
+            <span>${index + 1} / ${total}</span>
+          </div>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-[#1F2428] leading-snug devanagari">${escapeHtml(ex.prompt)}</h2>
+        </div>
+      `;
+
+      // Render Exercise Body by Type
+      if (ex.type === 'mcq' || ex.type === 'listen') {
+        if (ex.type === 'listen') {
+          bodyHtml += `
+            <div class="mb-6 p-5 rounded-3xl bg-white border border-[#E8E0D5] flex flex-wrap items-center justify-center gap-3 shadow-xs">
+              <button id="ex-play-normal" class="btn-3d btn-teal px-5 py-3 rounded-2xl text-sm font-bold flex items-center gap-2">
+                <i data-lucide="volume-2" class="w-5 h-5"></i>
+                Play Audio
+              </button>
+              <button id="ex-play-slow" class="btn-3d btn-cream px-4 py-3 rounded-2xl text-sm font-bold flex items-center gap-2">
+                <i data-lucide="turtle" class="w-4 h-4 text-[#D45D3E]"></i>
+                Slow (0.7x)
+              </button>
+              ${ex.romanAudio && state.showRomanization ? `<div class="w-full text-center text-xs font-semibold text-[#656E76] mt-1">Hint: <span class="text-[#D45D3E]">${escapeHtml(ex.romanAudio)}</span></div>` : ''}
+            </div>
+          `;
+        }
+        bodyHtml += `
+          <div class="grid gap-3">
+            ${ex.options.map((opt, i) => {
+              const selected = lessonSession.selectedOption === opt;
+              let cls = selected
+                ? 'bg-[#1E5B5E]/10 border-[#1E5B5E] text-[#133E40] ring-2 ring-[#1E5B5E]/20'
+                : 'bg-white border-[#E8E0D5] text-[#1F2428] hover:border-[#C5B9A8]';
+              if (lessonSession.checked) {
+                if (opt === ex.answer) cls = 'bg-[#268253]/12 border-[#268253] text-[#1A5C3A]';
+                else if (selected && opt !== ex.answer) cls = 'bg-[#C83E3E]/12 border-[#C83E3E] text-[#942929]';
+              }
+              return `
+                <button data-mcq-opt="${i}" ${lessonSession.checked ? 'disabled' : ''} class="text-left p-4 rounded-2xl border-2 font-semibold text-sm sm:text-base transition-all flex items-center gap-3.5 devanagari ${cls}">
+                  <span class="w-7 h-7 rounded-xl border border-current/25 flex items-center justify-center text-xs font-extrabold shrink-0">${i + 1}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (ex.type === 'wordbank') {
+        const built = lessonSession.wordBankBuilt;
+        const usedIndices = new Set(built.map(b => b.idx));
+        bodyHtml += `
+          ${ex.hint ? `<p class="text-xs font-semibold text-[#656E76] mb-3">💡 ${escapeHtml(ex.hint)}</p>` : ''}
+          <!-- Answer Drop Area -->
+          <div class="min-h-[82px] p-4 rounded-3xl bg-white border-2 border-[#E8E0D5] flex flex-wrap gap-2 items-center mb-6 shadow-inner">
+            ${built.length === 0 ? `<span class="text-xs font-medium text-[#9A9185]">Tap word chips below to build the sentence...</span>` : ''}
+            ${built.map((item, pos) => `
+              <button data-wb-remove="${pos}" ${lessonSession.checked ? 'disabled' : ''} class="btn-3d btn-cream px-3.5 py-2 rounded-xl text-sm font-bold flex flex-col items-center devanagari">
+                <span>${escapeHtml(item.word)}</span>
+                ${ex.romanMap && ex.romanMap[item.word] && state.showRomanization ? `<span class="text-[10px] font-medium text-[#D45D3E]">${escapeHtml(ex.romanMap[item.word])}</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+          <!-- Word Bank Pool -->
+          <div class="flex flex-wrap gap-2.5 justify-center">
+            ${ex.words.map((w, idx) => {
+              const used = usedIndices.has(idx);
+              return `
+                <button data-wb-add="${idx}" ${used || lessonSession.checked ? 'disabled' : ''} class="btn-3d px-4 py-2.5 rounded-xl text-sm font-bold flex flex-col items-center devanagari transition-all ${
+                  used ? 'bg-[#EAE2D6] text-transparent border-2 border-[#DFD5C7] shadow-none cursor-default' : 'btn-cream'
+                }">
+                  <span>${escapeHtml(w)}</span>
+                  ${!used && ex.romanMap && ex.romanMap[w] && state.showRomanization ? `<span class="text-[10px] font-medium text-[#D45D3E]">${escapeHtml(ex.romanMap[w])}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (ex.type === 'fill') {
+        bodyHtml += `
+          <div class="p-6 rounded-3xl bg-white border-2 border-[#E8E0D5] text-base sm:text-lg font-bold text-[#1F2428] leading-relaxed mb-6 devanagari text-center">
+            ${escapeHtml(ex.sentenceBefore)}
+            <span class="inline-block min-w-[96px] mx-1 px-3 py-1 rounded-xl border-b-4 ${
+              lessonSession.selectedOption
+                ? 'bg-[#1E5B5E]/10 border-[#1E5B5E] text-[#1E5B5E]'
+                : 'bg-[#FAF7F2] border-[#D2C8BA] text-[#9A9185]'
+            }">${escapeHtml(lessonSession.selectedOption || '______')}</span>
+            ${escapeHtml(ex.sentenceAfter)}
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            ${ex.choices.map((c, i) => {
+              const selected = lessonSession.selectedOption === c;
+              return `
+                <button data-fill-opt="${i}" ${lessonSession.checked ? 'disabled' : ''} class="btn-3d p-3.5 rounded-2xl text-sm font-bold devanagari ${
+                  selected ? 'bg-[#1E5B5E] text-white shadow-[0_4px_0_0_#133E40]' : 'btn-cream'
+                }">${escapeHtml(c)}</button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (ex.type === 'match') {
+        if (!lessonSession.shuffledRight) {
+          lessonSession.shuffledRight = ex.pairs.map((p, idx) => ({ text: p.right, idx })).sort(() => Math.random() - 0.5);
+        }
+        bodyHtml += `
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <div class="space-y-2.5">
+              ${ex.pairs.map((p, idx) => {
+                const matched = lessonSession.matchedPairs.includes(idx);
+                const selected = lessonSession.matchLeft === idx;
+                return `
+                  <button data-match-left="${idx}" ${matched ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border-2 text-xs sm:text-sm font-bold devanagari transition-all ${
+                    matched ? 'bg-[#268253]/12 border-[#268253]/40 text-[#268253] opacity-60'
+                    : selected ? 'bg-[#1E5B5E]/12 border-[#1E5B5E] text-[#133E40] ring-2 ring-[#1E5B5E]/20'
+                    : 'bg-white border-[#E8E0D5] hover:border-[#C5B9A8]'
+                  }">${escapeHtml(p.left)}</button>
+                `;
+              }).join('')}
+            </div>
+            <div class="space-y-2.5">
+              ${lessonSession.shuffledRight.map((item) => {
+                const matched = lessonSession.matchedPairs.includes(item.idx);
+                return `
+                  <button data-match-right="${item.idx}" ${matched ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border-2 text-xs sm:text-sm font-bold transition-all ${
+                    matched ? 'bg-[#268253]/12 border-[#268253]/40 text-[#268253] opacity-60'
+                    : 'bg-white border-[#E8E0D5] hover:border-[#C5B9A8]'
+                  }">${escapeHtml(item.text)}</button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <p class="text-xs text-center text-[#656E76] mt-4">Matched ${lessonSession.matchedPairs.length} of ${ex.pairs.length} pairs</p>
+        `;
+      } else if (ex.type === 'speak') {
+        const hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+        bodyHtml += `
+          <div class="p-6 rounded-3xl bg-white border-2 border-[#E8E0D5] text-center space-y-4">
+            <div class="flex items-center justify-center gap-3">
+              ${getMascotSVG(lessonSession.speakDone ? 'celebrate' : 'happy', 52)}
+              <button id="ex-speak-listen" class="btn-3d btn-cream px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2">
+                <i data-lucide="volume-2" class="w-4 h-4 text-[#1E5B5E]"></i>
+                Hear Native Audio
+              </button>
+            </div>
+            <div class="font-display font-extrabold text-xl sm:text-2xl text-[#1F2428] devanagari">${escapeHtml(ex.targetText)}</div>
+            <div class="text-xs font-semibold text-[#D45D3E] bg-[#FAF7F2] inline-block px-3.5 py-1.5 rounded-xl">${escapeHtml(ex.phonetic || '')}</div>
+
+            <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
+              ${hasSR ? `
+                <button id="ex-mic-btn" class="btn-3d btn-terracotta px-5 py-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                  <i data-lucide="mic" class="w-4 h-4"></i>
+                  Tap to Speak (Mic)
+                </button>
+              ` : ''}
+              <button id="ex-shadow-done-btn" class="btn-3d ${lessonSession.speakDone ? 'btn-success' : 'btn-teal'} px-5 py-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                ${lessonSession.speakDone ? 'Spoken Aloud ✓' : 'I Said It Aloud!'}
+              </button>
+            </div>
+            ${lessonSession.speakTranscript ? `<div class="text-xs font-semibold text-[#1E5B5E] mt-2">Heard: “${escapeHtml(lessonSession.speakTranscript)}”</div>` : ''}
+          </div>
+        `;
+      }
+
+      stage.innerHTML = bodyHtml;
+      if (window.lucide) lucide.createIcons();
+
+      // Attach Exercise Listeners
+      if (ex.type === 'listen') {
+        document.getElementById('ex-play-normal')?.addEventListener('click', () => speakText(ex.audioText, ex.lang, false));
+        document.getElementById('ex-play-slow')?.addEventListener('click', () => speakText(ex.audioText, ex.lang, true));
+      }
+      if (ex.type === 'mcq' || ex.type === 'listen') {
+        stage.querySelectorAll('[data-mcq-opt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.tap();
+            lessonSession.selectedOption = ex.options[Number(btn.dataset.mcqOpt)];
+            renderLessonStep();
+          });
+        });
+      }
+      if (ex.type === 'wordbank') {
+        stage.querySelectorAll('[data-wb-add]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.tap();
+            const idx = Number(btn.dataset.wbAdd);
+            lessonSession.wordBankBuilt.push({ idx, word: ex.words[idx] });
+            renderLessonStep();
+          });
+        });
+        stage.querySelectorAll('[data-wb-remove]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.tap();
+            lessonSession.wordBankBuilt.splice(Number(btn.dataset.wbRemove), 1);
+            renderLessonStep();
+          });
+        });
+      }
+      if (ex.type === 'fill') {
+        stage.querySelectorAll('[data-fill-opt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.tap();
+            lessonSession.selectedOption = ex.choices[Number(btn.dataset.fillOpt)];
+            renderLessonStep();
+          });
+        });
+      }
+      if (ex.type === 'match') {
+        stage.querySelectorAll('[data-match-left]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.tap();
+            lessonSession.matchLeft = Number(btn.dataset.matchLeft);
+            renderLessonStep();
+          });
+        });
+        stage.querySelectorAll('[data-match-right]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rightIdx = Number(btn.dataset.matchRight);
+            if (lessonSession.matchLeft === null) return;
+            if (lessonSession.matchLeft === rightIdx) {
+              SoundFX.correct();
+              lessonSession.matchedPairs.push(rightIdx);
+              lessonSession.matchLeft = null;
+              if (lessonSession.matchedPairs.length === ex.pairs.length) {
+                // Auto-complete match exercise
+                lessonSession.checked = true;
+                lessonSession.isCorrect = true;
+                lessonSession.correctCount++;
+                lessonSession.combo++;
+                lessonSession.maxCombo = Math.max(lessonSession.maxCombo, lessonSession.combo);
+                showFeedbackBanner(true, ex.tip, '');
+              }
+              renderLessonStep();
+            } else {
+              SoundFX.wrong();
+              lessonSession.matchLeft = null;
+              showToast('Not a match—try another pair!', 'error');
+              renderLessonStep();
+            }
+          });
+        });
+      }
+      if (ex.type === 'speak') {
+        document.getElementById('ex-speak-listen')?.addEventListener('click', () => speakText(ex.targetText, ex.lang, false));
+        document.getElementById('ex-shadow-done-btn')?.addEventListener('click', () => {
+          SoundFX.correct();
+          lessonSession.speakDone = true;
+          renderLessonStep();
+        });
+        document.getElementById('ex-mic-btn')?.addEventListener('click', () => {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) return;
+          try {
+            const recog = new SR();
+            recog.lang = ex.lang;
+            recog.interimResults = false;
+            showToast('Listening... speak clearly now!', 'info');
+            recog.onresult = (ev) => {
+              const t = ev.results[0][0].transcript;
+              lessonSession.speakTranscript = t;
+              lessonSession.speakDone = true;
+              SoundFX.correct();
+              renderLessonStep();
+            };
+            recog.onerror = () => {
+              showToast('Mic unavailable here—use "I Said It Aloud!" to continue.', 'info');
+            };
+            recog.start();
+          } catch (e) {
+            showToast('Use "I Said It Aloud!" after shadowing the audio.', 'info');
+          }
+        });
+      }
+    }
+
+    function canCheckCurrentExercise(ex) {
+      if (!lessonSession) return false;
+      if (ex.type === 'mcq' || ex.type === 'listen' || ex.type === 'fill') return !!lessonSession.selectedOption;
+      if (ex.type === 'wordbank') return lessonSession.wordBankBuilt.length > 0;
+      if (ex.type === 'match') return lessonSession.matchedPairs.length === ex.pairs.length;
+      if (ex.type === 'speak') return lessonSession.speakDone;
+      return false;
+    }
+
+    function handleLessonAction() {
+      if (!lessonSession) return;
+      const ex = lessonSession.node.exercises[lessonSession.index];
+      if (!ex) {
+        closeLesson();
+        return;
+      }
+
+      if (lessonSession.checked) {
+        nextExercise();
+        return;
+      }
+
+      let correct = false;
+      let expectedStr = '';
+
+      if (ex.type === 'mcq' || ex.type === 'listen' || ex.type === 'fill') {
+        correct = lessonSession.selectedOption === ex.answer;
+        expectedStr = ex.answer;
+      } else if (ex.type === 'wordbank') {
+        const builtStr = lessonSession.wordBankBuilt.map(b => b.word).join(' ');
+        expectedStr = ex.answer.join(' ');
+        correct = builtStr === expectedStr;
+      } else if (ex.type === 'match') {
+        correct = lessonSession.matchedPairs.length === ex.pairs.length;
+      } else if (ex.type === 'speak') {
+        correct = lessonSession.speakDone;
+      }
+
+      lessonSession.checked = true;
+      lessonSession.isCorrect = correct;
+
+      if (correct) {
+        SoundFX.correct();
+        lessonSession.correctCount++;
+        lessonSession.combo++;
+        lessonSession.maxCombo = Math.max(lessonSession.maxCombo, lessonSession.combo);
+        if (lessonSession.combo > state.bestCombo) state.bestCombo = lessonSession.combo;
+      } else {
+        SoundFX.wrong();
+        lessonSession.combo = 0;
+        state.hearts = Math.max(0, state.hearts - 1);
+        // Log to Mistake Vault (deduplicated)
+        if (!state.mistakes.some(m => m.prompt === ex.prompt)) {
+          state.mistakes.unshift({
+            track: lessonSession.track,
+            prompt: ex.prompt,
+            correctAnswer: expectedStr,
+            tip: ex.tip || ''
+          });
+        }
+        saveState();
+      }
+
+      document.getElementById('lesson-hearts-count').textContent = state.hearts;
+      showFeedbackBanner(correct, ex.tip, expectedStr);
+      renderLessonStep();
+    }
+
+    function showFeedbackBanner(correct, tip, expectedStr) {
+      const footer = document.getElementById('lesson-footer');
+      const feedbackArea = document.getElementById('lesson-feedback-area');
+      const actionBtn = document.getElementById('lesson-action-btn');
+
+      if (correct) {
+        footer.className = 'border-t-2 border-[#268253]/30 bg-[#EDF7F1] px-4 sm:px-6 py-4 transition-colors duration-200';
+        feedbackArea.innerHTML = `
+          <div class="w-10 h-10 rounded-2xl bg-[#268253] text-white flex items-center justify-center shrink-0">
+            <i data-lucide="check" class="w-6 h-6"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-extrabold text-base text-[#1A5C3A]">Spot on! ${lessonSession.combo >= 2 ? `🔥 ${lessonSession.combo}x Streak` : ''}</div>
+            ${tip ? `<p class="text-xs text-[#2B6E4A] mt-0.5 leading-relaxed">${escapeHtml(tip)}</p>` : ''}
+          </div>
+        `;
+        actionBtn.className = 'btn-3d btn-success px-8 py-3.5 rounded-2xl text-sm font-extrabold tracking-wide uppercase';
+      } else {
+        footer.className = 'border-t-2 border-[#C83E3E]/30 bg-[#FDF0F0] px-4 sm:px-6 py-4 transition-colors duration-200';
+        feedbackArea.innerHTML = `
+          <div class="w-10 h-10 rounded-2xl bg-[#C83E3E] text-white flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-6 h-6"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-extrabold text-base text-[#942929]">Not quite — saved to Mistake Vault</div>
+            ${expectedStr ? `<div class="text-xs font-extrabold text-[#1F2428] mt-0.5 devanagari">Correct: ${escapeHtml(expectedStr)}</div>` : ''}
+            ${tip ? `<p class="text-xs text-[#8A3B3B] mt-0.5 leading-relaxed">${escapeHtml(tip)}</p>` : ''}
+          </div>
+        `;
+        actionBtn.className = 'btn-3d btn-danger px-8 py-3.5 rounded-2xl text-sm font-extrabold tracking-wide uppercase';
+      }
+      actionBtn.textContent = 'Continue';
+      actionBtn.disabled = false;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function nextExercise() {
+      if (!lessonSession) return;
+      if (state.hearts <= 0) {
+        closeLesson();
+        openHeartsModal();
+        showToast('Out of hearts! Refill in Practice Studio or with gems.', 'error');
+        return;
+      }
+      lessonSession.index++;
+      lessonSession.checked = false;
+      lessonSession.isCorrect = false;
+      lessonSession.selectedOption = null;
+      lessonSession.wordBankBuilt = [];
+      lessonSession.matchLeft = null;
+      lessonSession.matchedPairs = [];
+      lessonSession.shuffledRight = null;
+      lessonSession.speakDone = false;
+      lessonSession.speakTranscript = '';
+      renderLessonStep();
+    }
+
+    function renderLessonComplete() {
+      const { node, track, correctCount, maxCombo, startTime } = lessonSession;
+      const total = node.exercises.length;
+      const accuracy = Math.round((correctCount / Math.max(1, total)) * 100);
+      const elapsedSec = Math.max(5, Math.round((Date.now() - startTime) / 1000));
+      const comboBonus = maxCombo >= 3 ? 10 : 0;
+      const earnedXp = node.xp + comboBonus;
+
+      // Update Persistent State
+      addXp(earnedXp);
+      state.gems += 10;
+      const prev = state.completedNodes[node.id];
+      state.completedNodes[node.id] = {
+        stars: accuracy >= 80 ? 3 : accuracy >= 60 ? 2 : 1,
+        bestAccuracy: Math.max(accuracy, prev?.bestAccuracy || 0),
+        completedAt: new Date().toISOString()
+      };
+      state.lessonsCompletedToday[track] = (state.lessonsCompletedToday[track] || 0) + 1;
+      const today = getTodayStr();
+      if (!state.activeDates.includes(today)) {
+        state.activeDates.push(today);
+        state.streak++;
+      }
+      saveState();
+
+      SoundFX.complete();
+      if (window.confetti) {
+        confetti({ particleCount: 75, spread: 68, origin: { y: 0.6 }, colors: ['#1E5B5E', '#D45D3E', '#E59A24', '#7A4473'] });
+      }
+
+      document.getElementById('lesson-progress-bar').style.width = '100%';
+      const stage = document.getElementById('lesson-stage');
+      stage.innerHTML = `
+        <div class="bg-white rounded-3xl border border-[#E8E0D5] p-8 text-center shadow-sm max-w-lg mx-auto">
+          <div class="flex justify-center mb-3 float-mascot">${getMascotSVG('celebrate', 88)}</div>
+          <span class="px-3 py-1 rounded-full bg-[#E59A24]/15 text-[#B57511] text-xs font-extrabold uppercase tracking-wider">Lesson Mastered</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#1F2428] mt-2">${escapeHtml(node.title)}</h2>
+          <p class="text-xs sm:text-sm text-[#656E76] mt-1">Next stone on your ${track === 'hindi' ? 'Hindi' : 'English'} path is now unlocked!</p>
+
+          <div class="grid grid-cols-3 gap-3 mt-6">
+            <div class="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5]">
+              <div class="text-[11px] font-bold text-[#656E76] uppercase">Total XP</div>
+              <div class="font-display font-extrabold text-xl text-[#1E5B5E] mt-1">+${earnedXp}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5]">
+              <div class="text-[11px] font-bold text-[#656E76] uppercase">Accuracy</div>
+              <div class="font-display font-extrabold text-xl text-[#268253] mt-1">${accuracy}%</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5]">
+              <div class="text-[11px] font-bold text-[#656E76] uppercase">Time</div>
+              <div class="font-display font-extrabold text-xl text-[#D45D3E] mt-1">${elapsedSec}s</div>
+            </div>
+          </div>
+          <div class="mt-4 text-xs font-bold text-[#7A4473]">+10 Studio Gems earned 💎 ${comboBonus ? `· Includes +${comboBonus} XP Combo Bonus!` : ''}</div>
+        </div>
+      `;
+
+      const footer = document.getElementById('lesson-footer');
+      footer.className = 'border-t-2 border-[#E8E0D5] bg-white px-4 sm:px-6 py-4';
+      document.getElementById('lesson-feedback-area').innerHTML = `
+        <button id="complete-save-json-btn" class="btn-3d btn-cream px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-2">
+          <i data-lucide="download" class="w-4 h-4 text-[#1E5B5E]"></i>
+          Save Progress File
+        </button>
+      `;
+      document.getElementById('complete-save-json-btn').addEventListener('click', exportProgressFile);
+
+      const actionBtn = document.getElementById('lesson-action-btn');
+      actionBtn.textContent = 'Back to Path';
+      actionBtn.className = 'btn-3d btn-teal px-8 py-3.5 rounded-2xl text-sm font-extrabold uppercase';
+      actionBtn.disabled = false;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function addXp(amount) {
+      state.xp += amount;
+      state.dailyXp += amount;
+      saveState();
+    }
+
+    /* =========================================================================
+       13. GUIDEBOOK & HEARTS MODALS
+       ========================================================================= */
+    function openGuidebook(unitId) {
+      const units = getUnitsForTrack(state.activeTrack);
+      const unit = units.find(u => u.id === unitId);
+      if (!unit || !unit.guidebook) return;
+
+      document.getElementById('guide-unit-tag').textContent = `Day ${unit.day || 1} · Unit ${unit.unitNumber} Guidebook`;
+      document.getElementById('guide-unit-title').textContent = unit.title;
+      const isHindi = state.activeTrack === 'hindi';
+
+      document.getElementById('guide-content').innerHTML = `
+        <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D5] text-sm text-[#1F2428] leading-relaxed">
+          ${escapeHtml(unit.guidebook.summary)}
+        </div>
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#656E76] mb-2.5">Key Grammar Insights</h4>
+          <div class="space-y-2.5">
+            ${(unit.guidebook.tips || []).map(t => `
+              <div class="p-3.5 rounded-2xl border border-[#E8E0D5]">
+                <div class="font-bold text-sm text-[#1E5B5E]">${escapeHtml(t.title)}</div>
+                <p class="text-xs text-[#475057] mt-1 leading-relaxed">${escapeHtml(t.detail)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#656E76] mb-2.5">Essential Phrases (Tap to Listen)</h4>
+          <div class="space-y-2">
+            ${(unit.guidebook.phrases || []).map((p, idx) => `
+              <button data-guide-speak="${idx}" class="w-full text-left p-3.5 rounded-2xl bg-[#FAF7F2] hover:bg-[#F1EAE0] border border-[#E8E0D5] flex items-center justify-between gap-3 transition-colors">
+                <div>
+                  <div class="font-bold text-sm text-[#1F2428] devanagari">${escapeHtml(p.text)}</div>
+                  <div class="text-xs text-[#656E76] mt-0.5">${escapeHtml(p.meaning)}</div>
+                </div>
+                <i data-lucide="volume-2" class="w-4 h-4 text-[#1E5B5E] shrink-0"></i>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('[data-guide-speak]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const phrase = unit.guidebook.phrases[Number(btn.dataset.guideSpeak)].text.split('(')[0].trim();
+          speakText(phrase, isHindi ? 'hi-IN' : 'en-US', false);
+        });
+      });
+
+      const modal = document.getElementById('guide-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openHeartsModal() {
+      document.getElementById('hearts-modal-desc').textContent = `You currently have ${state.hearts}/${state.maxHearts} hearts and ${state.gems} gems. Refill anytime to keep your streak going.`;
+      const modal = document.getElementById('hearts-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* =========================================================================
+       14. FILE EXPORT / IMPORT (PROGRESS & MODULAR DAY PACKS)
+       ========================================================================= */
+    function downloadJson(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportProgressFile() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadJson({ exportedAt: new Date().toISOString(), app: 'VaaniFlow', state }, `vaaniflow-progress-${stamp}.json`);
+      SoundFX.correct();
+      showToast('Progress exported as JSON file!');
+    }
+
+    function loadDemoDay2Pack() {
+      if ((state.uploadedPacks || []).some(p => p.day === 2 && p.packName === SAMPLE_DAY_2_PACK.packName)) {
+        showToast('Day 2 pack is already loaded on your path!', 'info');
+        state.activeView = 'learn';
+        renderAll();
+        return;
+      }
+      state.uploadedPacks.push(JSON.parse(JSON.stringify(SAMPLE_DAY_2_PACK)));
+      saveState();
+      SoundFX.complete();
+      showToast('Day 2 English & Hindi units added to your Learning Path!');
+      state.activeView = 'learn';
+      renderAll();
+    }
+
+    function handleDayPackUpload(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.tracks || (!Array.isArray(parsed.tracks.english) && !Array.isArray(parsed.tracks.hindi))) {
+            showToast('Invalid Day Pack JSON: missing "tracks.english" or "tracks.hindi".', 'error');
+            return;
+          }
+          state.uploadedPacks.push(parsed);
+          saveState();
+          SoundFX.complete();
+          showToast(`Loaded "${parsed.packName || 'New Day Pack'}" onto your path!`);
+          state.activeView = 'learn';
+          renderAll();
+        } catch (err) {
+          showToast('Could not parse JSON file. Please check the file format.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleProgressUpload(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const restored = parsed.state || parsed;
+          if (typeof restored.xp !== 'number') {
+            showToast('This file does not look like a VaaniFlow progress backup.', 'error');
+            return;
+          }
+          state = { ...createInitialState(), ...restored };
+          saveState();
+          SoundFX.complete();
+          showToast('Progress restored successfully!');
+          renderAll();
+        } catch (err) {
+          showToast('Failed to read progress JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================================
+       15. GLOBAL EVENT WIRING & INITIALIZATION
+       ========================================================================= */
+    document.addEventListener('click', (e) => {
+      // Navigation buttons
+      const navBtn = e.target.closest('[data-nav]');
+      if (navBtn) {
+        SoundFX.tap();
+        state.activeView = navBtn.dataset.nav;
+        saveState();
+        renderAll();
+        return;
+      }
+      const jumpBtn = e.target.closest('[data-nav-jump]');
+      if (jumpBtn) {
+        SoundFX.tap();
+        state.activeView = jumpBtn.dataset.navJump;
+        saveState();
+        renderAll();
+        return;
+      }
+      // Track switchers
+      const trackBtn = e.target.closest('[data-track]');
+      if (trackBtn) {
+        SoundFX.tap();
+        state.activeTrack = trackBtn.dataset.track;
+        flashcardIdx = 0;
+        flashcardFlipped = false;
+        saveState();
+        renderAll();
+        return;
+      }
+      // Claim Quest Reward
+      const claimBtn = e.target.closest('[data-claim-quest]');
+      if (claimBtn) {
+        const qId = claimBtn.dataset.claimQuest;
+        const q = getDailyQuests().find(item => item.id === qId);
+        if (q && !state.claimedQuests[qId]) {
+          state.claimedQuests[qId] = true;
+          state.gems += q.rewardGems;
+          saveState();
+          SoundFX.complete();
+          if (window.confetti) confetti({ particleCount: 45, spread: 55, origin: { y: 0.7 } });
+          showToast(`Quest claimed! +${q.rewardGems} Gems 💎`);
+          renderAll();
+        }
+      }
+    });
+
+    document.getElementById('toggle-roman-btn').addEventListener('click', () => {
+      state.showRomanization = !state.showRomanization;
+      saveState();
+      renderAll();
+    });
+    document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+      state.muted = !state.muted;
+      saveState();
+      renderAll();
+    });
+    document.getElementById('sidebar-export-btn').addEventListener('click', exportProgressFile);
+    document.getElementById('quick-upload-day-btn').addEventListener('click', () => document.getElementById('day-upload-input').click());
+    document.getElementById('hud-hearts-btn').addEventListener('click', openHeartsModal);
+    document.getElementById('hud-streak-btn').addEventListener('click', () => {
+      state.activeView = 'quests';
+      renderAll();
+    });
+
+    // Lesson modal controls
+    document.getElementById('lesson-close-btn').addEventListener('click', closeLesson);
+    document.getElementById('lesson-action-btn').addEventListener('click', handleLessonAction);
+
+    // Guide modal close
+    document.getElementById('guide-close-btn').addEventListener('click', () => {
+      document.getElementById('guide-modal').classList.add('hidden');
+      document.getElementById('guide-modal').classList.remove('flex');
+    });
+    document.getElementById('guide-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'guide-modal') {
+        document.getElementById('guide-modal').classList.add('hidden');
+        document.getElementById('guide-modal').classList.remove('flex');
+      }
+    });
+
+    // Hearts modal controls
+    document.getElementById('hearts-close-btn').addEventListener('click', () => {
+      document.getElementById('hearts-modal').classList.add('hidden');
+      document.getElementById('hearts-modal').classList.remove('flex');
+    });
+    document.getElementById('refill-gems-btn').addEventListener('click', () => {
+      if (state.hearts >= state.maxHearts) {
+        showToast('Hearts are already full!', 'info');
+        return;
+      }
+      if (state.gems < 30) {
+        showToast('Not enough gems—use Practice Studio for a free refill!', 'error');
+        return;
+      }
+      state.gems -= 30;
+      state.hearts = state.maxHearts;
+      saveState();
+      SoundFX.correct();
+      showToast('Hearts refilled to 5/5!');
+      document.getElementById('hearts-modal').classList.add('hidden');
+      document.getElementById('hearts-modal').classList.remove('flex');
+      renderAll();
+    });
+    document.getElementById('refill-practice-btn').addEventListener('click', () => {
+      document.getElementById('hearts-modal').classList.add('hidden');
+      document.getElementById('hearts-modal').classList.remove('flex');
+      state.activeView = 'practice';
+      renderAll();
+    });
+
+    // File inputs
+    document.getElementById('day-upload-input').addEventListener('change', (e) => {
+      handleDayPackUpload(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('progress-upload-input').addEventListener('change', (e) => {
+      handleProgressUpload(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    // Keyboard shortcuts inside lesson modal
+    document.addEventListener('keydown', (e) => {
+      if (!lessonSession) return;
+      if (e.key === 'Enter') {
+        const btn = document.getElementById('lesson-action-btn');
+        if (btn && !btn.disabled) btn.click();
+      } else if (['1', '2', '3', '4'].includes(e.key) && !lessonSession.checked) {
+        const idx = Number(e.key) - 1;
+        const optBtn = document.querySelector(`[data-mcq-opt="${idx}"]`);
+        if (optBtn) optBtn.click();
+      }
+    });
+
+    // Boot
+    renderAll();
+  </script>
+</body>
+</html>
